@@ -32,10 +32,11 @@ export function AuthCallback() {
     const userName = searchParams.get('user_name');
     const userEmail = searchParams.get('user_email');
     const userPicture = searchParams.get('user_picture');
+    const accessToken = searchParams.get('access_token');
 
     console.log('OAuth callback - URL Success:', { userName});
 
-    if (userId && userName) {
+    if (userId && userName && accessToken) {
       const user: User = {
         id: userId,
         name: userName,
@@ -46,7 +47,7 @@ export function AuthCallback() {
 
       console.log('User found, logging in:', user.name);
       
-      // Store user in cookies for persistence
+      // Store user data in cookies for persistence
       document.cookie = `user_id=${userId}; path=/; max-age=604800; ${window.location.protocol === 'https:' ? 'secure;' : ''}`;
       document.cookie = `user_name=${encodeURIComponent(userName)}; path=/; max-age=604800; ${window.location.protocol === 'https:' ? 'secure;' : ''}`;
       document.cookie = `user_email=${encodeURIComponent(userEmail || '')}; path=/; max-age=604800; ${window.location.protocol === 'https:' ? 'secure;' : ''}`;
@@ -54,12 +55,17 @@ export function AuthCallback() {
         document.cookie = `user_picture=${encodeURIComponent(userPicture)}; path=/; max-age=604800; ${window.location.protocol === 'https:' ? 'secure;' : ''}`;
       }
       
+      // Store access token in localStorage for persistence
+      // Using localStorage instead of sessionStorage so user stays logged in across tabs
+      localStorage.setItem('access_token', accessToken);
+      
       login(user);
       
-      // Redirect to dashboard
+      // IMPORTANT: Immediately redirect to remove token from URL (security)
+      // This prevents token from staying in browser history
       navigate('/dashboard', { replace: true });
     } else {
-      console.error('No user data found in URL parameters');
+      console.error('No user data or token found in URL parameters');
       navigate('/?error=no_user_data');
     }
   }, [searchParams, navigate, login]);

@@ -268,28 +268,18 @@ async def auth_google_callback(
         # Use samesite="lax" in development for localhost
         samesite_setting = "none" if is_production() else "lax"
         
-        # Build redirect URL with user data as query parameters
+        # Build redirect URL with user data and token as query parameters
         # This is needed because cookies can't be shared across domains (Render -> Vercel)
         from urllib.parse import urlencode, quote
         callback_params = {
             'user_id': str(user.id),
             'user_name': user.name,
             'user_email': user.email or '',
-            'user_picture': user.profile_picture or ''
+            'user_picture': user.profile_picture or '',
+            'access_token': access_token  # Pass token for cross-domain auth
         }
         callback_url = f"{settings.FRONTEND_URL}/auth/callback?{urlencode(callback_params)}"
         response = RedirectResponse(url=callback_url)
-        
-        # Still set httpOnly cookie with token for API requests
-        response.set_cookie(
-            key="access_token",
-            value=access_token,
-            httponly=True,      # JavaScript can't access it (XSS protection)
-            secure=is_production(),  # HTTPS only in production (required for samesite=none)
-            samesite=samesite_setting,     # Cross-site cookies in production
-            max_age=604800,     # 7 days (same as token expiration)
-            path="/"
-        )
         
         print(f"User logged in via Google: {user.name} ({user.email})")
         
@@ -395,27 +385,17 @@ async def auth_github_callback(
         # Use samesite="lax" in development for localhost
         samesite_setting = "none" if is_production() else "lax"
         
-        # Build redirect URL with user data as query parameters
+        # Build redirect URL with user data and token as query parameters
         # This is needed because cookies can't be shared across domains (Render -> Vercel)
         callback_params = {
             'user_id': str(user.id),
             'user_name': user.name,
             'user_email': user.email or '',
-            'user_picture': user.profile_picture or ''
+            'user_picture': user.profile_picture or '',
+            'access_token': access_token  # Pass token for cross-domain auth
         }
         callback_url = f"{settings.FRONTEND_URL}/auth/callback?{urlencode(callback_params)}"
         response = RedirectResponse(url=callback_url)
-        
-        # Still set httpOnly cookie with token for API requests
-        response.set_cookie(
-            key="access_token",
-            value=access_token,
-            httponly=True,
-            secure=is_production(),  # HTTPS only in production
-            samesite=samesite_setting,
-            max_age=604800,
-            path="/"
-        )
         
         print(f"User logged in via GitHub: {user.name} ({user.email})")
         
