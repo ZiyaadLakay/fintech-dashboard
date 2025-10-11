@@ -74,10 +74,13 @@ export function loginWithGitHub(): void {
 }
 
 /**
- * Logout user (clears cookies on backend)
+ * Logout user (clears cookies on backend and localStorage)
  */
 export async function logout(): Promise<void> {
   try {
+    // Clear token from localStorage
+    localStorage.removeItem('access_token');
+    
     await fetch(`${API_URL}/auth/logout`, {
       method: 'POST',
       credentials: 'include', // Send cookies
@@ -112,17 +115,30 @@ export class ApiClient {
     this.baseURL = API_URL;
   }
 
+  private getAuthHeaders(): HeadersInit {
+    const headers: HeadersInit = {
+      'Content-Type': 'application/json',
+    };
+    
+    // Get token from localStorage (for cross-domain auth)
+    const token = localStorage.getItem('access_token');
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    
+    return headers;
+  }
+
   async get(endpoint: string): Promise<any> {
     const response = await fetch(`${this.baseURL}${endpoint}`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: this.getAuthHeaders(),
       credentials: 'include', // Send cookies automatically
     });
 
     if (response.status === 401) {
       // Token expired or invalid
+      localStorage.removeItem('access_token');
       await logout();
       window.location.href = '/';
       throw new Error('Unauthorized');
@@ -138,15 +154,14 @@ export class ApiClient {
   async post(endpoint: string, data: any): Promise<any> {
     const response = await fetch(`${this.baseURL}${endpoint}`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: this.getAuthHeaders(),
       credentials: 'include', // Send cookies automatically
       body: JSON.stringify(data),
     });
 
     if (response.status === 401) {
       // Token expired or invalid
+      localStorage.removeItem('access_token');
       await logout();
       window.location.href = '/';
       throw new Error('Unauthorized');
