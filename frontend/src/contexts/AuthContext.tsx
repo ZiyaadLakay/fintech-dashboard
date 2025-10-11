@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { User, getStoredUser, hasAuthCookie, fetchCurrentUser, logout as logoutAPI } from '../lib/auth';
+import { User, getStoredUser, hasAuthCookie, fetchCurrentUser, logout as logoutAPI } from '@/lib/auth.ts';
 
 interface AuthContextType {
   user: User | null;

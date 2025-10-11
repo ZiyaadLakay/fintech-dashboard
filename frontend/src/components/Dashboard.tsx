@@ -4,7 +4,7 @@ import { CreatePayout } from "./CreatePayout";
 import { PayoutHistory } from "./PayoutHistory";
 import { Card, CardContent } from "./ui/card";
 import { Bell, TrendingUp, DollarSign, Clock, CheckCircle } from "lucide-react";
-import { getPayouts, calculatePayoutStats, type PayoutStats } from "../lib/api";
+import { getPayouts, calculatePayoutStats, type PayoutStats } from "@/lib/api.ts";
 
 interface DashboardProps {
   activeView: "dashboard" | "create" | "history";

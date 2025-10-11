@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { Button } from "./ui/button";
 import { StatusBadge } from "./StatusBadge";
 import { Search, ChevronLeft, ChevronRight, Clock, RefreshCw } from "lucide-react";
-import { getPayouts, type Payout as ApiPayout } from "../lib/api";
+import { getPayouts, type Payout as ApiPayout } from "@/lib/api.ts";
 
 interface Payout {
   id: string;

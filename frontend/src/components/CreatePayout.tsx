@@ -6,7 +6,7 @@ import { Label } from "./ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { toast } from "sonner";
 import { DollarSign, Loader2 } from "lucide-react";
-import { createPayout, processPayment } from "../lib/api";
+import { createPayout, processPayment } from "@/lib/api.ts";
 
 interface CreatePayoutProps {
   onPayoutCreated: () => void;

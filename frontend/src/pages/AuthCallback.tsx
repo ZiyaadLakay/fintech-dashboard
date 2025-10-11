@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import { User } from '../lib/auth';
+import { useAuth } from '@/contexts/AuthContext.tsx';
+import { User } from '@/lib/auth.ts';
 
 /**
  * OAuth callback page
