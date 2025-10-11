@@ -266,12 +266,17 @@ async def auth_google_callback(
         
         # Set httpOnly cookie with token
         response = RedirectResponse(url=f"{settings.FRONTEND_URL}/auth/callback")
+        
+        # Use samesite="none" in production for cross-site cookies (Vercel + Render)
+        # Use samesite="lax" in development for localhost
+        samesite_setting = "none" if is_production() else "lax"
+        
         response.set_cookie(
             key="access_token",
             value=access_token,
             httponly=True,      # JavaScript can't access it (XSS protection)
-            secure=is_production(),  # HTTPS only in production
-            samesite="lax",     # CSRF protection
+            secure=is_production(),  # HTTPS only in production (required for samesite=none)
+            samesite=samesite_setting,     # Cross-site cookies in production
             max_age=604800,     # 7 days (same as token expiration)
             path="/"
         )
@@ -282,7 +287,7 @@ async def auth_google_callback(
             value=str(user.id),
             httponly=False,
             secure=is_production(),
-            samesite="lax",
+            samesite=samesite_setting,
             max_age=604800,
             path="/"
         )
@@ -291,7 +296,7 @@ async def auth_google_callback(
             value=user.name,
             httponly=False,
             secure=is_production(),
-            samesite="lax",
+            samesite=samesite_setting,
             max_age=604800,
             path="/"
         )
@@ -300,7 +305,7 @@ async def auth_google_callback(
             value=user.email or "",
             httponly=False,
             secure=is_production(),
-            samesite="lax",
+            samesite=samesite_setting,
             max_age=604800,
             path="/"
         )
@@ -309,7 +314,7 @@ async def auth_google_callback(
             value=user.profile_picture or "",
             httponly=False,
             secure=is_production(),
-            samesite="lax",
+            samesite=samesite_setting,
             max_age=604800,
             path="/"
         )
@@ -416,12 +421,17 @@ async def auth_github_callback(
         
         # Set httpOnly cookie with token
         response = RedirectResponse(url=f"{settings.FRONTEND_URL}/auth/callback")
+        
+        # Use samesite="none" in production for cross-site cookies (Vercel + Render)
+        # Use samesite="lax" in development for localhost
+        samesite_setting = "none" if is_production() else "lax"
+        
         response.set_cookie(
             key="access_token",
             value=access_token,
             httponly=True,
             secure=is_production(),  # HTTPS only in production
-            samesite="lax",
+            samesite=samesite_setting,
             max_age=604800,
             path="/"
         )
@@ -432,7 +442,7 @@ async def auth_github_callback(
             value=str(user.id),
             httponly=False,
             secure=is_production(),
-            samesite="lax",
+            samesite=samesite_setting,
             max_age=604800,
             path="/"
         )
@@ -441,7 +451,7 @@ async def auth_github_callback(
             value=user.name,
             httponly=False,
             secure=is_production(),
-            samesite="lax",
+            samesite=samesite_setting,
             max_age=604800,
             path="/"
         )
@@ -450,7 +460,7 @@ async def auth_github_callback(
             value=user.email or "",
             httponly=False,
             secure=is_production(),
-            samesite="lax",
+            samesite=samesite_setting,
             max_age=604800,
             path="/"
         )
@@ -459,7 +469,7 @@ async def auth_github_callback(
             value=user.profile_picture or "",
             httponly=False,
             secure=is_production(),
-            samesite="lax",
+            samesite=samesite_setting,
             max_age=604800,
             path="/"
         )
