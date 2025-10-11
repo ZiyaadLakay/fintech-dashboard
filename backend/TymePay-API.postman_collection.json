@@ -1,0 +1,844 @@
+{
+	"info": {
+		"_postman_id": "tymepay-api-collection",
+		"name": "TymePay API",
+		"description": "Complete API collection for TymePay fintech dashboard with authentication and testing.\n\nQuick Start:\n1. Import the collection\n2. Import the environment file (or create one with base_url = http://localhost:8000)\n3. Run 'Get Auth Token' to authenticate\n4. Start testing the API!",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health",
+			"item": [
+				{
+					"name": "API Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"health"
+							]
+						},
+						"description": "Check if the API is running and healthy"
+					},
+					"response": []
+				},
+				{
+					"name": "Mock Provider Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/mock/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"mock",
+								"health"
+							]
+						},
+						"description": "Check mock payment provider status"
+					},
+					"response": []
+				}
+			],
+			"description": "Health check endpoints"
+		},
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Get Auth Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Save token to environment",
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('token', response.access_token);",
+									"    pm.environment.set('user_id', response.user.id);",
+									"    console.log('Token saved:', response.access_token.substring(0, 20) + '...');",
+									"    console.log('User ID:', response.user.id);",
+									"} else {",
+									"    console.log('Failed to get token');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"user_id\": \"00000000-0000-0000-0000-000000000000\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/token",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"token"
+							]
+						},
+						"description": "Get a JWT token for testing. Uses the default test user.\n\nThe token is automatically saved to the environment for use in other requests."
+					},
+					"response": []
+				},
+				{
+					"name": "OAuth2 Token (Form)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Save token to environment",
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('token', response.access_token);",
+									"    pm.environment.set('user_id', response.user.id);",
+									"    console.log('Token saved:', response.access_token.substring(0, 20) + '...');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "username",
+									"value": "test@example.com",
+									"description": "User email (use as username)",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "any_password",
+									"description": "Password (not validated yet)",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/token/oauth2",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"token",
+								"oauth2"
+							]
+						},
+						"description": "OAuth2 compatible token endpoint using form data.\n\nFor development: Use email as username, any password works."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Current User",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/auth/me",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						},
+						"description": "Get information about the currently authenticated user"
+					},
+					"response": []
+				},
+				{
+					"name": "Validate Token",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/auth/validate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"validate"
+							]
+						},
+						"description": "Validate if the JWT token is still valid"
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/auth/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"logout"
+							]
+						},
+						"description": "Logout user by clearing cookies"
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication endpoints for getting and validating JWT tokens"
+		},
+		{
+			"name": "Payouts",
+			"item": [
+				{
+					"name": "Create Payout",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Save payout ID for other requests",
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('payout_id', response.id);",
+									"    console.log('Created payout:', response.id);",
+									"    console.log('Amount:', response.amount, response.currency);",
+									"    console.log('Status:', response.status);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"amount\": \"100.00\",\n  \"currency\": \"USD\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/payouts",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"payouts"
+							]
+						},
+						"description": "Create a new payout request. Requires authentication.\n\nThe payout ID is automatically saved to the environment."
+					},
+					"response": []
+				},
+				{
+					"name": "List Payouts",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/payouts?page=1&page_size=10",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"payouts"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number (starts at 1)"
+								},
+								{
+									"key": "page_size",
+									"value": "10",
+									"description": "Items per page (max 100)"
+								}
+							]
+						},
+						"description": "Get a paginated list of payouts for the authenticated user"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Payout by ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/payouts/{{payout_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"payouts",
+								"{{payout_id}}"
+							]
+						},
+						"description": "Get details of a specific payout. Uses the payout_id saved from 'Create Payout'."
+					},
+					"response": []
+				},
+				{
+					"name": "Process Payout",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Save transaction ID",
+									"if (pm.response.code === 202) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('transaction_id', response.transaction_id);",
+									"    console.log('Transaction ID:', response.transaction_id);",
+									"    console.log('Status:', response.status);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/payouts/{{payout_id}}/process",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"payouts",
+								"{{payout_id}}",
+								"process"
+							]
+						},
+						"description": "Send a payout to the payment provider for processing.\n\nThis will call the mock provider and save the transaction ID."
+					},
+					"response": []
+				}
+			],
+			"description": "Payout management endpoints (all require authentication)"
+		},
+		{
+			"name": "Webhooks",
+			"item": [
+				{
+					"name": "Payment Webhook - Processing",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-Webhook-Signature",
+								"value": "mock_signature_123",
+								"description": "Optional webhook signature for verification",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"payout_id\": \"{{payout_id}}\",\n  \"status\": \"processing\",\n  \"transaction_id\": \"txn_{{$randomUUID}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/webhooks/payments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"webhooks",
+								"payments"
+							]
+						},
+						"description": "Simulate a webhook from the payment provider updating status to 'processing'"
+					},
+					"response": []
+				},
+				{
+					"name": "Payment Webhook - Completed",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"payout_id\": \"{{payout_id}}\",\n  \"status\": \"completed\",\n  \"transaction_id\": \"{{transaction_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/webhooks/payments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"webhooks",
+								"payments"
+							]
+						},
+						"description": "Simulate a webhook from the payment provider updating status to 'completed'"
+					},
+					"response": []
+				},
+				{
+					"name": "Payment Webhook - Failed",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"payout_id\": \"{{payout_id}}\",\n  \"status\": \"failed\",\n  \"transaction_id\": \"{{transaction_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/webhooks/payments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"webhooks",
+								"payments"
+							]
+						},
+						"description": "Simulate a webhook from the payment provider updating status to 'failed'"
+					},
+					"response": []
+				}
+			],
+			"description": "Webhook endpoints for receiving payment status updates"
+		},
+		{
+			"name": "Mock Provider",
+			"item": [
+				{
+					"name": "Process Payment (Mock)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Save transaction ID from mock provider",
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('transaction_id', response.transaction_id);",
+									"    console.log('Mock provider response:', response.message);",
+									"    console.log('Transaction ID:', response.transaction_id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"payout_id\": \"{{payout_id}}\",\n  \"amount\": \"100.00\",\n  \"currency\": \"USD\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/mock/payments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"mock",
+								"payments"
+							]
+						},
+						"description": "Simulate sending a payment to an external provider.\n\nBehavior:\n- 90% chance: Returns 'processing' status\n- 10% chance: Returns 'completed' status\n- 10% chance: Returns error"
+					},
+					"response": []
+				}
+			],
+			"description": "Mock payment provider endpoints for testing"
+		},
+		{
+			"name": "Complete Workflow",
+			"item": [
+				{
+					"name": "1. Get Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('token', response.access_token);",
+									"    pm.environment.set('user_id', response.user.id);",
+									"    console.log('✓ Step 1: Token obtained');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"user_id\": \"00000000-0000-0000-0000-000000000000\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/token",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"token"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2. Create Payout",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('payout_id', response.id);",
+									"    pm.environment.set('payout_amount', response.amount);",
+									"    pm.environment.set('payout_currency', response.currency);",
+									"    console.log('✓ Step 2: Payout created:', response.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"amount\": \"100.00\",\n  \"currency\": \"USD\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/payouts",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"payouts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3. Process Payout",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 202) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('transaction_id', response.transaction_id);",
+									"    console.log('✓ Step 3: Payout sent to provider');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/payouts/{{payout_id}}/process",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"payouts",
+								"{{payout_id}}",
+								"process"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4. Webhook - Processing",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    console.log('✓ Step 4: Status updated to processing');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"payout_id\": \"{{payout_id}}\",\n  \"status\": \"processing\",\n  \"transaction_id\": \"{{transaction_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/webhooks/payments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"webhooks",
+								"payments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "5. Webhook - Completed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    console.log('✓ Step 5: Status updated to completed');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"payout_id\": \"{{payout_id}}\",\n  \"status\": \"completed\",\n  \"transaction_id\": \"{{transaction_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/webhooks/payments",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"webhooks",
+								"payments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6. Check Final Status",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    console.log('✓ Step 6: Final status:', response.status);",
+									"    console.log('');",
+									"    console.log('=== WORKFLOW COMPLETE ===');",
+									"    console.log('Payout ID:', response.id);",
+									"    console.log('Amount:', response.amount, response.currency);",
+									"    console.log('Status:', response.status);",
+									"    console.log('Transaction ID:', response.provider_txn_id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/payouts/{{payout_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"payouts",
+								"{{payout_id}}"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Complete end-to-end workflow. Run these requests in order:\n\n1. Get authentication token\n2. Create a payout\n3. Process the payout\n4. Simulate webhook (processing)\n5. Simulate webhook (completed)\n6. Check final status\n\nYou can also use Postman's Collection Runner to run all requests automatically."
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		}
+	]
+}
+

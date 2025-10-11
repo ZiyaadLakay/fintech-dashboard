@@ -264,6 +264,6 @@ ENVIRONMENT=production
 - [Docker Compose Documentation](https://docs.docker.com/compose/)
 - [FastAPI in Containers](https://fastapi.tiangolo.com/deployment/docker/)
 - [Vite Docker Setup](https://vitejs.dev/guide/)
-- Main README: [README.md](./README.md)
+- Main README: [../README.md](../README.md)
 - Quick Start: [QUICKSTART.md](./QUICKSTART.md)
 
