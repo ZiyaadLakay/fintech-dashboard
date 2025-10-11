@@ -3,8 +3,8 @@ from app.db.base import engine
 from app.core.config import get_settings
 
 # Import all models here to ensure they're registered with SQLModel
-# Example: from app.models.user import User
-# Example: from app.models.transaction import Transaction
+from app.models.user import User
+from app.models.payout import Payout
 
 
 def init_db() -> None:
