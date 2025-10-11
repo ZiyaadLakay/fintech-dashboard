@@ -35,13 +35,27 @@ def test_health_check():
     return response.status_code == 200
 
 
-def test_create_payout() -> Dict[str, Any]:
+def get_auth_token() -> str:
+    """Get authentication token for test user"""
+    payload = {
+        "user_id": "00000000-0000-0000-0000-000000000000"
+    }
+    response = requests.post(f"{BASE_URL}/auth/token", json=payload)
+    print_response("Get Auth Token", response)
+    
+    if response.status_code == 200:
+        return response.json()["access_token"]
+    return None
+
+
+def test_create_payout(token: str) -> Dict[str, Any]:
     """Test creating a payout"""
     payload = {
         "amount": "100.00",
         "currency": "USD"
     }
-    response = requests.post(f"{BASE_URL}/payouts", json=payload)
+    headers = {"Authorization": f"Bearer {token}"}
+    response = requests.post(f"{BASE_URL}/payouts", json=payload, headers=headers)
     print_response("Create Payout", response)
     
     if response.status_code == 201:
@@ -49,16 +63,18 @@ def test_create_payout() -> Dict[str, Any]:
     return None
 
 
-def test_list_payouts():
+def test_list_payouts(token: str):
     """Test listing payouts"""
-    response = requests.get(f"{BASE_URL}/payouts?page=1&page_size=10")
+    headers = {"Authorization": f"Bearer {token}"}
+    response = requests.get(f"{BASE_URL}/payouts?page=1&page_size=10", headers=headers)
     print_response("List Payouts", response)
     return response.status_code == 200
 
 
-def test_get_payout(payout_id: str):
+def test_get_payout(payout_id: str, token: str):
     """Test getting a specific payout"""
-    response = requests.get(f"{BASE_URL}/payouts/{payout_id}")
+    headers = {"Authorization": f"Bearer {token}"}
+    response = requests.get(f"{BASE_URL}/payouts/{payout_id}", headers=headers)
     print_response(f"Get Payout {payout_id}", response)
     return response.status_code == 200
 
@@ -117,9 +133,18 @@ def run_complete_workflow():
     print("\n\n📋 Test 2: Mock Provider Health")
     results.append(("Mock Provider Health", test_mock_provider_health()))
     
-    # 3. Create payout
-    print("\n\n📋 Test 3: Create Payout")
-    payout = test_create_payout()
+    # 3. Get auth token
+    print("\n\n📋 Test 3: Get Authentication Token")
+    token = get_auth_token()
+    results.append(("Get Auth Token", token is not None))
+    
+    if not token:
+        print("\n❌ Failed to get authentication token, stopping tests")
+        return print_summary(results)
+    
+    # 4. Create payout
+    print("\n\n📋 Test 4: Create Payout (Authenticated)")
+    payout = test_create_payout(token)
     results.append(("Create Payout", payout is not None))
     
     if not payout:
@@ -128,23 +153,23 @@ def run_complete_workflow():
     
     payout_id = payout["id"]
     
-    # 4. List payouts
-    print("\n\n📋 Test 4: List Payouts")
-    results.append(("List Payouts", test_list_payouts()))
+    # 5. List payouts
+    print("\n\n📋 Test 5: List Payouts (Authenticated)")
+    results.append(("List Payouts", test_list_payouts(token)))
     
-    # 5. Get specific payout
-    print("\n\n📋 Test 5: Get Specific Payout")
-    results.append(("Get Payout", test_get_payout(payout_id)))
+    # 6. Get specific payout
+    print("\n\n📋 Test 6: Get Specific Payout (Authenticated)")
+    results.append(("Get Payout", test_get_payout(payout_id, token)))
     
-    # 6. Send to mock provider
-    print("\n\n📋 Test 6: Mock Payment Processing")
+    # 7. Send to mock provider
+    print("\n\n📋 Test 7: Mock Payment Processing")
     mock_response = test_mock_payment(payout_id)
     results.append(("Mock Payment", mock_response is not None))
     
     transaction_id = mock_response.get("transaction_id") if mock_response else None
     
-    # 7. Simulate webhook (processing)
-    print("\n\n📋 Test 7: Webhook - Processing Status")
+    # 8. Simulate webhook (processing)
+    print("\n\n📋 Test 8: Webhook - Processing Status")
     webhook_payload = {
         "payout_id": payout_id,
         "status": "processing",
@@ -154,13 +179,14 @@ def run_complete_workflow():
     print_response("Webhook - Processing", response)
     results.append(("Webhook Processing", response.status_code == 200))
     
-    # 8. Simulate webhook (completed)
-    print("\n\n📋 Test 8: Webhook - Completed Status")
+    # 9. Simulate webhook (completed)
+    print("\n\n📋 Test 9: Webhook - Completed Status")
     results.append(("Webhook Completed", test_webhook(payout_id, transaction_id)))
     
-    # 9. Verify final status
-    print("\n\n📋 Test 9: Verify Final Status")
-    response = requests.get(f"{BASE_URL}/payouts/{payout_id}")
+    # 10. Verify final status
+    print("\n\n📋 Test 10: Verify Final Status (Authenticated)")
+    headers = {"Authorization": f"Bearer {token}"}
+    response = requests.get(f"{BASE_URL}/payouts/{payout_id}", headers=headers)
     print_response("Final Payout Status", response)
     
     if response.status_code == 200:

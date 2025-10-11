@@ -1,12 +1,28 @@
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { Wallet } from "lucide-react";
+import { loginWithGoogle, loginWithGitHub } from "../lib/auth";
+import { useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
 
-interface LoginPageProps {
-  onLogin: (provider: "google" | "github") => void;
-}
+export function LoginPage() {
+  const [searchParams] = useSearchParams();
+  const [error, setError] = useState<string | null>(null);
 
-export function LoginPage({ onLogin }: LoginPageProps) {
+  useEffect(() => {
+    const errorParam = searchParams.get('error');
+    if (errorParam === 'oauth_failed') {
+      setError('Authentication failed. Please try again.');
+    }
+  }, [searchParams]);
+
+  const handleGoogleLogin = () => {
+    loginWithGoogle();
+  };
+
+  const handleGitHubLogin = () => {
+    loginWithGitHub();
+  };
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-[#3B82F6] via-[#6366F1] to-[#9333EA] p-4">
       <Card className="w-full max-w-md p-8 shadow-2xl">
@@ -23,10 +39,17 @@ export function LoginPage({ onLogin }: LoginPageProps) {
             Manage your payouts securely
           </p>
 
+          {/* Error message */}
+          {error && (
+            <div className="w-full p-3 bg-red-50 border border-red-200 rounded-md text-red-600 text-sm">
+              {error}
+            </div>
+          )}
+
           {/* OAuth Buttons */}
           <div className="w-full space-y-3 pt-4">
             <Button
-              onClick={() => onLogin("google")}
+              onClick={handleGoogleLogin}
               variant="outline"
               className="w-full h-12 border-2 hover:bg-secondary"
             >
@@ -52,7 +75,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
             </Button>
 
             <Button
-              onClick={() => onLogin("github")}
+              onClick={handleGitHubLogin}
               className="w-full h-12 bg-[#24292e] hover:bg-[#1b1f23] text-white"
             >
               <svg className="w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 24 24">

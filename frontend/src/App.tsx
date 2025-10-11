@@ -1,64 +1,90 @@
-import { useState } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { LoginPage } from "./components/LoginPage";
 import { Dashboard } from "./components/Dashboard";
+import { AuthCallback } from "./pages/AuthCallback";
 import { Toaster } from "./components/ui/sonner";
+import { useAuth } from "./contexts/AuthContext";
+import { useState } from "react";
 
-export default function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen w-full flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent mb-4"></div>
+          <p className="text-lg">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <>{children}</>;
+}
+
+function DashboardPage() {
+  const { user, logout } = useAuth();
   const [activeView, setActiveView] = useState<"dashboard" | "create" | "history">("dashboard");
-  const [user, setUser] = useState({
-    name: "Sarah Johnson",
-    email: "sarah.johnson@example.com",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=400&fit=crop",
-  });
-
-  const handleLogin = (provider: "google" | "github") => {
-    // Simulate OAuth login
-    if (provider === "google") {
-      setUser({
-        name: "Sarah Johnson",
-        email: "sarah.johnson@gmail.com",
-        avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=400&fit=crop",
-      });
-    } else {
-      setUser({
-        name: "Alex Chen",
-        email: "alexchen@users.github.com",
-        avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop",
-      });
-    }
-    setIsAuthenticated(true);
-    setActiveView("dashboard");
-  };
-
-  const handleLogout = () => {
-    setIsAuthenticated(false);
-    setActiveView("dashboard");
-  };
 
   const handlePayoutCreated = () => {
-    // Navigate to history after creating a payout
     setActiveView("history");
   };
 
-  if (!isAuthenticated) {
+  return (
+    <Dashboard
+      activeView={activeView}
+      onNavigate={setActiveView}
+      onLogout={logout}
+      user={{
+        name: user?.name || "",
+        email: user?.email || "",
+        avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || "")}&background=random`,
+      }}
+      onPayoutCreated={handlePayoutCreated}
+    />
+  );
+}
+
+export default function App() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  // Show loading while checking auth
+  if (isLoading) {
     return (
-      <>
-        <LoginPage onLogin={handleLogin} />
-        <Toaster />
-      </>
+      <div className="min-h-screen w-full flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent mb-4"></div>
+          <p className="text-lg">Loading...</p>
+        </div>
+      </div>
     );
   }
 
   return (
     <>
-      <Dashboard
-        activeView={activeView}
-        onNavigate={setActiveView}
-        onLogout={handleLogout}
-        user={user}
-        onPayoutCreated={handlePayoutCreated}
-      />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            isAuthenticated ? <Navigate to="/dashboard" replace /> : <LoginPage />
+          }
+        />
+        <Route path="/auth/callback" element={<AuthCallback />} />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
       <Toaster />
     </>
   );
