@@ -68,8 +68,9 @@ async def send_webhook_callbacks(payout_id: str, transaction_id: str):
     """
     try:
         # Build webhook URL - use localhost for same-service calls
-        port = settings.BACKEND_PORT or 8000
-        webhook_url = f"http://localhost:{port}/webhooks/payments"
+        # Get actual port (Render uses PORT env var)
+        port = settings.get_port()
+        webhook_url = f"http://127.0.0.1:{port}/webhooks/payments"
         
         # Simulate initial processing delay (2-8 seconds randomly)
         initial_delay = random.uniform(2.0, 8.0)
