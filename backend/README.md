@@ -135,13 +135,43 @@ See [API.md](./API.md) for complete API documentation with examples.
 
 ## Development
 
-### Database Initialization
+### Database Management
 
-To initialize the database with tables:
+#### Initialize Database
+
+Creates tables (happens automatically on startup):
 
 ```bash
 python -m app.db.init_db
 ```
+
+#### Seed Database
+
+Populate with test data for development:
+
+```bash
+# Seed with test data
+python seed.py
+
+# Clear existing data and reseed
+python seed.py --clear
+
+# Only create users (no payouts)
+python seed.py --users-only
+```
+
+Or use the script (works with Docker or local):
+
+```bash
+./scripts/seed-db.sh
+./scripts/seed-db.sh --clear
+```
+
+**Test Data Created:**
+- 4 test users (Google, GitHub, test providers)
+- 12+ sample payouts across all statuses
+- Multiple currencies (USD, EUR, GBP)
+- Realistic timestamps (distributed over 10 days)
 
 ### Running Tests
 

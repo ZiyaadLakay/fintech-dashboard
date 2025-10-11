@@ -23,7 +23,7 @@ if [ ! -f backend/.env ]; then
 fi
 
 # Start the Docker containers
-docker compose up --build
+docker compose up --build -d
 
-echo "✅ Development server stopped."
+echo "✅ Development server started in detached mode."
 
