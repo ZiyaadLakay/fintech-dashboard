@@ -22,16 +22,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (hasAuth && storedUser) {
       setUser(storedUser);
+      setIsLoading(false);
       
-      // Verify cookie is still valid
-      fetchCurrentUser()
-        .catch(() => {
-          // Cookie invalid, clear user
-          setUser(null);
-        })
-        .finally(() => {
-          setIsLoading(false);
-        });
+      // In production with cross-domain setup, we can't verify the httpOnly cookie
+      // from the backend, so we trust the user data stored in frontend cookies
+      // The backend will still validate the access_token cookie on API requests
     } else {
       setIsLoading(false);
     }
