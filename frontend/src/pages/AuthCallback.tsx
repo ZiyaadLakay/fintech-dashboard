@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext.tsx';
 import { User } from '@/lib/auth.ts';
@@ -11,8 +11,13 @@ export function AuthCallback() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { login } = useAuth();
+  const hasProcessed = useRef(false);
 
   useEffect(() => {
+    // Prevent processing multiple times
+    if (hasProcessed.current) return;
+    hasProcessed.current = true;
+
     const error = searchParams.get('error');
 
     if (error) {
@@ -28,7 +33,7 @@ export function AuthCallback() {
     const userEmail = searchParams.get('user_email');
     const userPicture = searchParams.get('user_picture');
 
-    console.log('OAuth callback - URL params:', { userId, userName, userEmail });
+    console.log('OAuth callback - URL Success:', { userName});
 
     if (userId && userName) {
       const user: User = {
@@ -39,7 +44,7 @@ export function AuthCallback() {
         oauth_provider: 'oauth'
       };
 
-      console.log('User found, logging in:', user);
+      console.log('User found, logging in:', user.name);
       
       // Store user in cookies for persistence
       document.cookie = `user_id=${userId}; path=/; max-age=604800; ${window.location.protocol === 'https:' ? 'secure;' : ''}`;

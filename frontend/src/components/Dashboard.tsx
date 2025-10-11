@@ -3,9 +3,7 @@ import { Sidebar } from "./Sidebar";
 import { CreatePayout } from "./CreatePayout";
 import { PayoutHistory } from "./PayoutHistory";
 import { Card, CardContent } from "./ui/card";
-import { Sheet, SheetContent } from "./ui/sheet";
-import { Button } from "./ui/button";
-import { Bell, DollarSign, Clock, CheckCircle, Menu } from "lucide-react";
+import { Bell, DollarSign, Clock, CheckCircle } from "lucide-react";
 import { getPayouts, calculatePayoutStats, type PayoutStats } from "@/lib/api.ts";
 
 interface DashboardProps {
@@ -28,7 +26,6 @@ export function Dashboard({
   onPayoutCreated,
 }: DashboardProps) {
   const firstName = user.name.split(" ")[0];
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [stats, setStats] = useState<PayoutStats>({
     total_amount: 0,
     pending_count: 0,
@@ -70,54 +67,25 @@ export function Dashboard({
 
   return (
     <div className="flex h-screen bg-background">
-      {/* Desktop Sidebar - hidden on mobile */}
-      <div className="hidden lg:block">
-        <Sidebar
-          activeView={activeView}
-          onNavigate={onNavigate}
-          onLogout={onLogout}
-          user={user}
-        />
-      </div>
-
-      {/* Mobile Sidebar - shown as drawer on mobile */}
-      <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-        <SheetContent side="left" className="p-0 w-[220px]">
-          <Sidebar
-            activeView={activeView}
-            onNavigate={(view) => {
-              onNavigate(view);
-              setIsMobileMenuOpen(false);
-            }}
-            onLogout={onLogout}
-            user={user}
-          />
-        </SheetContent>
-      </Sheet>
+      <Sidebar
+        activeView={activeView}
+        onNavigate={onNavigate}
+        onLogout={onLogout}
+        user={user}
+      />
 
       {/* Main Content */}
       <div className="flex-1 overflow-auto">
         {/* Header */}
         <div className="border-b bg-card sticky top-0 z-10">
-          <div className="px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              {/* Mobile Menu Button */}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="lg:hidden"
-                onClick={() => setIsMobileMenuOpen(true)}
-              >
-                <Menu className="w-5 h-5" />
-              </Button>
-              <div>
-                <h2 className="text-lg sm:text-xl">Welcome, {firstName}</h2>
-                <p className="text-xs sm:text-sm text-muted-foreground hidden sm:block">
-                  {activeView === "dashboard" && "Here's an overview of your payouts"}
-                  {activeView === "create" && "Create a new payout request"}
-                  {activeView === "history" && "View all your payout transactions"}
-                </p>
-              </div>
+          <div className="px-8 py-4 flex items-center justify-between">
+            <div>
+              <h2>Welcome, {firstName}</h2>
+              <p className="text-sm text-muted-foreground">
+                {activeView === "dashboard" && "Here's an overview of your payouts"}
+                {activeView === "create" && "Create a new payout request"}
+                {activeView === "history" && "View all your payout transactions"}
+              </p>
             </div>
             <button className="relative p-2 hover:bg-muted rounded-lg transition-colors">
               <Bell className="w-5 h-5" />
@@ -127,11 +95,11 @@ export function Dashboard({
         </div>
 
         {/* Content */}
-        <div className="p-4 sm:p-6 lg:p-8">
+        <div className="p-8">
           {activeView === "dashboard" && (
             <div className="space-y-6">
               {/* Stats Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <Card>
                   <CardContent className="pt-6">
                     <div className="flex items-center justify-between">
