@@ -6,6 +6,9 @@ import random
 import httpx
 import asyncio
 
+from app.core.config import get_settings
+
+settings = get_settings()
 
 router = APIRouter(
     prefix="/mock",
@@ -64,6 +67,9 @@ async def send_webhook_callbacks(payout_id: str, transaction_id: str):
     4. Send webhook with final status ("completed" or "failed")
     """
     try:
+        # Build webhook URL from settings
+        webhook_url = f"{settings.BACKEND_URL}/webhooks/payments"
+        
         # Simulate initial processing delay (2-8 seconds randomly)
         initial_delay = random.uniform(2.0, 8.0)
         await asyncio.sleep(initial_delay)
@@ -71,7 +77,7 @@ async def send_webhook_callbacks(payout_id: str, transaction_id: str):
         # Send webhook: status = processing
         async with httpx.AsyncClient() as client:
             await client.post(
-                "http://localhost:8000/webhooks/payments",
+                webhook_url,
                 json={
                     "payout_id": payout_id,
                     "status": "processing",
@@ -92,7 +98,7 @@ async def send_webhook_callbacks(payout_id: str, transaction_id: str):
         # Send webhook: status = completed/failed
         async with httpx.AsyncClient() as client:
             await client.post(
-                "http://localhost:8000/webhooks/payments",
+                webhook_url,
                 json={
                     "payout_id": payout_id,
                     "status": final_status,

@@ -226,6 +226,7 @@ async def auth_google_callback(
         oauth_user_id = user_info.get('sub')
         email = user_info.get('email')
         name = user_info.get('name', email)
+        profile_picture = user_info.get('picture')  # Google provides 'picture' field
         
         # Find or create user
         statement = select(User).where(
@@ -240,7 +241,8 @@ async def auth_google_callback(
                 oauth_provider="google",
                 oauth_user_id=oauth_user_id,
                 name=name,
-                email=email
+                email=email,
+                profile_picture=profile_picture
             )
             session.add(user)
             session.commit()
@@ -249,6 +251,7 @@ async def auth_google_callback(
             # Update existing user info
             user.name = name
             user.email = email
+            user.profile_picture = profile_picture
             session.add(user)
             session.commit()
         
@@ -301,6 +304,17 @@ async def auth_google_callback(
             max_age=604800,
             path="/"
         )
+        response.set_cookie(
+            key="user_picture",
+            value=user.profile_picture or "",
+            httponly=False,
+            secure=is_production(),
+            samesite="lax",
+            max_age=604800,
+            path="/"
+        )
+        
+        print(f"User logged in via Google: {user.name} ({user.email})")
         
         return response
         
@@ -352,6 +366,7 @@ async def auth_github_callback(
         oauth_user_id = str(user_info.get('id'))
         name = user_info.get('name') or user_info.get('login')
         email = user_info.get('email')
+        profile_picture = user_info.get('avatar_url')  # GitHub provides 'avatar_url' field
         
         # If email is private, try to get it from emails endpoint
         if not email:
@@ -376,7 +391,8 @@ async def auth_github_callback(
                 oauth_provider="github",
                 oauth_user_id=oauth_user_id,
                 name=name,
-                email=email
+                email=email,
+                profile_picture=profile_picture
             )
             session.add(user)
             session.commit()
@@ -385,6 +401,7 @@ async def auth_github_callback(
             # Update existing user info
             user.name = name
             user.email = email
+            user.profile_picture = profile_picture
             session.add(user)
             session.commit()
         
@@ -437,6 +454,17 @@ async def auth_github_callback(
             max_age=604800,
             path="/"
         )
+        response.set_cookie(
+            key="user_picture",
+            value=user.profile_picture or "",
+            httponly=False,
+            secure=is_production(),
+            samesite="lax",
+            max_age=604800,
+            path="/"
+        )
+        
+        print(f"User logged in via GitHub: {user.name} ({user.email})")
         
         return response
         

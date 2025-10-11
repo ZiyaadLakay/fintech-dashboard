@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     # Backend Server Configuration
     BACKEND_HOST: str = "0.0.0.0"
     BACKEND_PORT: int = 8000
+    BACKEND_URL: str = "http://localhost:8000"  # External URL for the backend (for webhooks, etc.)
+    
+    # Payment Provider Configuration
+    # In production, set this to the real payment provider URL (e.g., https://api.stripe.com/v1/payouts)
+    PAYMENT_PROVIDER_URL: str = ""  # If empty, will use BACKEND_URL/mock/payments
 
     class Config:
         case_sensitive = False

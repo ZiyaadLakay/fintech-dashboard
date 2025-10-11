@@ -197,8 +197,9 @@ async def process_payout(
     
     try:
         # Call the payment provider API
-        # In production, replace this URL with the real provider's endpoint
-        provider_url = "http://localhost:8000/mock/payments"
+        # In production, set PAYMENT_PROVIDER_URL in environment variables to the real provider's endpoint
+        # (e.g., https://api.stripe.com/v1/payouts or https://api.paypal.com/v1/payments/payouts)
+        provider_url = settings.PAYMENT_PROVIDER_URL or f"{settings.BACKEND_URL}/mock/payments"
         
         async with httpx.AsyncClient() as client:
             response = await client.post(
