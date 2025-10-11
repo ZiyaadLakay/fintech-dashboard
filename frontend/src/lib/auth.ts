@@ -55,9 +55,11 @@ export function getStoredUser(): User | null {
 
 /**
  * Check if user has auth cookie
+ * In production, access_token is set by backend on different domain,
+ * so we check for user_id instead (which is set by frontend)
  */
 export function hasAuthCookie(): boolean {
-  return getCookie('access_token') !== null;
+  return getCookie('user_id') !== null;
 }
 
 /**
