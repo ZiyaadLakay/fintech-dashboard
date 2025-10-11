@@ -1,0 +1,55 @@
+services:
+  # PostgreSQL Database
+  - type: pserv
+    name: tymepay-db
+    env: docker
+    plan: free
+    region: oregon
+    ipAllowList: []
+
+  # FastAPI Backend
+  - type: web
+    name: tymepay-api
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tymepay-db
+          property: connectionString
+      - key: ENVIRONMENT
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+        sync: false
+      - key: WEBHOOK_SECRET
+        generateValue: true
+        sync: false
+      - key: FRONTEND_URL
+        value: https://your-app.vercel.app
+      - key: BACKEND_URL
+        fromService:
+          type: web
+          name: tymepay-api
+          property: url
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+
+databases:
+  - name: tymepay-db
+    databaseName: tymepay
+    user: tymepay
+    plan: free
+    region: oregon
+

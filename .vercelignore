@@ -1,0 +1,53 @@
+# Vercel ignore file - exclude unnecessary files from deployment
+
+# Backend files
+backend/
+
+# Documentation (optional - remove if you want docs deployed)
+docs/
+
+# Scripts
+scripts/
+
+# Docker files
+*.dockerfile
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Tests
+**/*.test.*
+**/*.spec.*
+**/test_*.py
+
+# Environment files
+.env
+.env.*
+env.production.example
+*.local
+
+# Git
+.git/
+.gitignore
+
+# CI/CD
+.github/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Misc
+README.md
+DEPLOYMENT*.md
+DEPLOY_QUICK_REF.md
+

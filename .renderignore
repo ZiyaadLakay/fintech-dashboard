@@ -1,0 +1,55 @@
+# Render ignore file - exclude unnecessary files from deployment
+
+# Frontend files
+frontend/
+
+# Documentation (optional - remove if you want docs deployed)
+docs/
+
+# Scripts
+scripts/
+
+# Docker files (Render doesn't use Docker for Python deployments)
+*.dockerfile
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Tests
+test_*.py
+*_test.py
+
+# Environment files (use Render's environment variables instead)
+.env
+.env.*
+env.production.example
+
+# Git
+.git/
+.gitignore
+
+# CI/CD
+.github/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Misc
+README.md
+DEPLOYMENT*.md
+DEPLOY_QUICK_REF.md
+
+# Postman collections (not needed in production)
+*.postman_collection.json
+*.postman_environment.json
+

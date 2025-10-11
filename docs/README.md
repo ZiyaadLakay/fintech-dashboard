@@ -11,6 +11,7 @@ Start here if you're new to TymePay:
 - **[Quick Start Guide](QUICKSTART.md)** - Get up and running in under 5 minutes
 - **[Docker Setup](DOCKER.md)** - Complete Docker configuration and usage
 - **[Scripts Guide](SCRIPTS.md)** - Helper scripts for development workflow
+- **[Deployment Guide](DEPLOYMENT.md)** - Production deployment to Vercel & Render
 
 ### 🔧 Backend Documentation
 
@@ -43,6 +44,7 @@ Tools and guides for testing:
 |------|---------------|
 | Start the application | [Quick Start](QUICKSTART.md#start-everything) |
 | View API endpoints | [API Reference](API.md#api-endpoints) |
+| Deploy to production | [Deployment Guide](DEPLOYMENT.md) |
 | Test with Postman | [Postman Guide](POSTMAN.md#quick-start) |
 | Seed test data | [Seeding Guide](SEEDING.md#quick-start) |
 | Run in Docker | [Docker Setup](DOCKER.md#usage) |
@@ -61,6 +63,7 @@ fintech-dashboard/
 ├── docs/              # Documentation (you are here!)
 │   ├── API.md
 │   ├── BACKEND.md
+│   ├── DEPLOYMENT.md
 │   ├── DOCKER.md
 │   ├── MODELS.md
 │   ├── POSTMAN.md
@@ -98,9 +101,10 @@ fintech-dashboard/
 
 ### For DevOps/Infrastructure
 
-1. Review [Docker Setup](DOCKER.md) for containerization
-2. Check [Scripts Guide](SCRIPTS.md) for automation
-3. Read [Backend Guide](BACKEND.md#environment-variables) for configuration
+1. Start with [Deployment Guide](DEPLOYMENT.md) for production deployment
+2. Review [Docker Setup](DOCKER.md) for containerization
+3. Check [Scripts Guide](SCRIPTS.md) for automation
+4. Read [Backend Guide](BACKEND.md#environment-variables) for configuration
 
 ---
 

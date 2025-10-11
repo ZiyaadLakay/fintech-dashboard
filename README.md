@@ -164,6 +164,7 @@ Complete documentation is available in the [`docs/`](docs/) folder:
 - **[Quick Start Guide](docs/QUICKSTART.md)** - Get TymePay running in under 5 minutes
 - **[Docker Setup](docs/DOCKER.md)** - Detailed Docker configuration and usage
 - **[Scripts Guide](docs/SCRIPTS.md)** - Helper scripts for development
+- **[Deployment Guide](docs/DEPLOYMENT.md)** - Deploy to production (Vercel + Render)
 
 ### Backend Documentation
 - **[API Reference](docs/API.md)** - Complete API endpoints and examples
@@ -210,34 +211,31 @@ See [docs/POSTMAN.md](docs/POSTMAN.md) for detailed instructions.
 
 ## 🚢 Deployment
 
-The application is ready for deployment on modern cloud platforms:
+Deploy to production in 30 minutes:
+- **Frontend**: Vercel
+- **Backend**: Render
+- **Database**: Render PostgreSQL
+- **Cost**: Free tier available ($0/month) or $34/month for production
 
-### Recommended Platforms
-- **Frontend**: Vercel, Netlify, or Cloudflare Pages
-- **Backend**: Render, Fly.io, Railway, or AWS ECS
-- **Database**: Supabase, Neon, or managed PostgreSQL on your cloud provider
+📖 **[Deployment Guide](docs/DEPLOYMENT.md)** - Complete step-by-step instructions
 
-### Environment Variables
+### What's Configured
 
-Make sure to set these in your deployment:
+- `backend/render.yaml` - Render blueprint for auto-setup
+- `frontend/vercel.json` - Vercel configuration
+- `backend/env.production.example` - Environment variables template
+- `.github/workflows/deploy.yml` - CI/CD pipeline
+- Production-ready CORS & security settings
 
-**Backend:**
-```bash
-DATABASE_URL=postgresql://user:pass@host:5432/tymepay
-JWT_SECRET=your-secure-secret-key
-WEBHOOK_SECRET=your-webhook-secret
-ENVIRONMENT=production
-FRONTEND_URL=https://your-frontend-url.com
-GOOGLE_CLIENT_ID=your-google-oauth-client-id
-GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
-GITHUB_CLIENT_ID=your-github-oauth-client-id
-GITHUB_CLIENT_SECRET=your-github-oauth-client-secret
-```
+### Quick Setup
 
-**Frontend:**
-```bash
-VITE_API_URL=https://your-backend-url.com
-```
+1. **OAuth**: Create Google/GitHub OAuth apps
+2. **Render**: Deploy backend + PostgreSQL
+3. **Vercel**: Deploy frontend
+4. **Configure**: Update environment variables
+5. **Done**: Auto-deploys on every git push
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for full instructions.
 
 ---
 
