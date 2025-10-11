@@ -31,7 +31,7 @@ services:
         generateValue: true
         sync: false
       - key: FRONTEND_URL
-        value: https://your-app.vercel.app
+        sync: false
       - key: BACKEND_URL
         fromService:
           type: web
