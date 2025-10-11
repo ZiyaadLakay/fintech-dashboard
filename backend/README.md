@@ -115,6 +115,24 @@ backend/
 └── README.md           # This file
 ```
 
+## API Endpoints
+
+The backend provides the following API endpoints:
+
+### Payouts
+- `POST /payouts` - Create a new payout
+- `GET /payouts` - List payouts (paginated)
+- `GET /payouts/{id}` - Get specific payout
+
+### Webhooks
+- `POST /webhooks/payments` - Receive payment status updates
+
+### Mock Provider
+- `POST /mock/payments` - Simulate payment processing
+- `GET /mock/health` - Mock provider health check
+
+See [API.md](./API.md) for complete API documentation with examples.
+
 ## Development
 
 ### Database Initialization
@@ -126,6 +144,24 @@ python -m app.db.init_db
 ```
 
 ### Running Tests
+
+#### Automated API Tests
+
+Run the test script to verify all endpoints:
+
+```bash
+# Make sure the backend is running first
+python test_api.py
+```
+
+This will test:
+- Health check endpoint
+- Payout creation and retrieval
+- Mock provider integration
+- Webhook processing
+- Complete payout workflow
+
+#### Unit Tests
 
 ```bash
 pytest
