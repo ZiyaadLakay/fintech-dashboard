@@ -1,11 +1,12 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { toast } from "sonner";
-import { DollarSign } from "lucide-react";
+import { DollarSign, Loader2 } from "lucide-react";
+import { createPayout, processPayment } from "../lib/api";
 
 interface CreatePayoutProps {
   onPayoutCreated: () => void;
@@ -26,16 +27,45 @@ export function CreatePayout({ onPayoutCreated }: CreatePayoutProps) {
 
     setIsSubmitting(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      toast.success("Payout request created successfully!", {
-        description: `${currency} ${parseFloat(amount).toFixed(2)} has been submitted`,
+    try {
+      // Step 1: Create the payout in the database
+      const payout = await createPayout({
+        amount: parseFloat(amount).toFixed(2),
+        currency,
       });
-      setAmount("");
-      setCurrency("USD");
+
+      toast.success("Payout created!", {
+        description: `${currency} ${parseFloat(amount).toFixed(2)} - Sending to payment provider...`,
+      });
+
+      // Step 2: Process the payment (send to payment provider)
+      // This will trigger: provider accepts -> processes async -> sends webhooks -> status updates
+      try {
+        await processPayment(payout.id);
+        
+        toast.info("Payment processing", {
+          description: "Your payment has been sent to the provider. Watch the history for real-time updates!",
+        });
+
+        // Clear form
+        setAmount("");
+        setCurrency("USD");
+        
+        // Notify parent to refresh data
+        onPayoutCreated();
+      } catch (processingError: any) {
+        toast.error("Payment processing failed", {
+          description: processingError.message || "Failed to process payment",
+        });
+      }
+    } catch (error: any) {
+      console.error("Error creating payout:", error);
+      toast.error("Failed to create payout", {
+        description: error.message || "Please try again",
+      });
+    } finally {
       setIsSubmitting(false);
-      onPayoutCreated();
-    }, 1000);
+    }
   };
 
   return (
@@ -85,7 +115,14 @@ export function CreatePayout({ onPayoutCreated }: CreatePayoutProps) {
               className="w-full h-12 bg-primary hover:bg-primary/90"
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Submitting..." : "Send Payout"}
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Processing...
+                </>
+              ) : (
+                "Send Payout"
+              )}
             </Button>
           </form>
         </CardContent>

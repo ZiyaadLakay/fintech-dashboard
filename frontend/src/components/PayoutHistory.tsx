@@ -1,10 +1,11 @@
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Input } from "./ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
 import { Button } from "./ui/button";
 import { StatusBadge } from "./StatusBadge";
-import { Search, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, Clock, RefreshCw } from "lucide-react";
+import { getPayouts, type Payout as ApiPayout } from "../lib/api";
 
 interface Payout {
   id: string;
@@ -14,66 +15,55 @@ interface Payout {
   createdDate: string;
 }
 
-// Mock data
-const mockPayouts: Payout[] = [
-  {
-    id: "PAY-2025-001",
-    amount: 1250.0,
-    currency: "USD",
-    status: "completed",
-    createdDate: "2025-10-10",
-  },
-  {
-    id: "PAY-2025-002",
-    amount: 850.5,
-    currency: "EUR",
-    status: "processing",
-    createdDate: "2025-10-09",
-  },
-  {
-    id: "PAY-2025-003",
-    amount: 2100.0,
-    currency: "GBP",
-    status: "pending",
-    createdDate: "2025-10-09",
-  },
-  {
-    id: "PAY-2025-004",
-    amount: 500.0,
-    currency: "USD",
-    status: "failed",
-    createdDate: "2025-10-08",
-  },
-  {
-    id: "PAY-2025-005",
-    amount: 3250.75,
-    currency: "ZAR",
-    status: "completed",
-    createdDate: "2025-10-07",
-  },
-  {
-    id: "PAY-2025-006",
-    amount: 1800.0,
-    currency: "USD",
-    status: "completed",
-    createdDate: "2025-10-06",
-  },
-  {
-    id: "PAY-2025-007",
-    amount: 950.25,
-    currency: "EUR",
-    status: "processing",
-    createdDate: "2025-10-05",
-  },
-];
-
 export function PayoutHistory() {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [payouts, setPayouts] = useState<Payout[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const itemsPerPage = 5;
 
+  // Fetch payouts from the backend
+  const fetchPayouts = async (showRefreshing = false) => {
+    try {
+      if (showRefreshing) {
+        setIsRefreshing(true);
+      }
+      
+      const data = await getPayouts();
+      
+      // Transform API data to component format
+      const transformedPayouts: Payout[] = data.map((payout: ApiPayout) => ({
+        id: payout.id,
+        amount: parseFloat(payout.amount),
+        currency: payout.currency,
+        status: payout.status,
+        createdDate: new Date(payout.created_at).toISOString().split('T')[0],
+      }));
+      
+      setPayouts(transformedPayouts);
+    } catch (error) {
+      console.error("Error fetching payouts:", error);
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  };
+
+  // Fetch payouts on component mount and set up polling
+  useEffect(() => {
+    fetchPayouts();
+    
+    // Poll for updates every 3 seconds for real-time status updates
+    const interval = setInterval(() => {
+      fetchPayouts(false);
+    }, 3000);
+    
+    return () => clearInterval(interval);
+  }, []);
+
   // Filter payouts based on search
-  const filteredPayouts = mockPayouts.filter(
+  const filteredPayouts = payouts.filter(
     (payout) =>
       payout.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
       payout.currency.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -86,8 +76,22 @@ export function PayoutHistory() {
   const endIndex = startIndex + itemsPerPage;
   const currentPayouts = filteredPayouts.slice(startIndex, endIndex);
 
+  // Loading state
+  if (isLoading) {
+    return (
+      <Card>
+        <CardContent className="py-16">
+          <div className="flex flex-col items-center justify-center text-center space-y-4">
+            <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent"></div>
+            <p className="text-sm text-muted-foreground">Loading payouts...</p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   // Empty state
-  if (mockPayouts.length === 0) {
+  if (payouts.length === 0) {
     return (
       <Card>
         <CardContent className="py-16">
@@ -115,9 +119,19 @@ export function PayoutHistory() {
             <CardTitle>Payout History</CardTitle>
             <CardDescription>View and manage your payout requests</CardDescription>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 bg-success rounded-full animate-pulse" />
-            <span className="text-xs text-muted-foreground">Live</span>
+          <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => fetchPayouts(true)}
+              disabled={isRefreshing}
+            >
+              <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            </Button>
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-success rounded-full animate-pulse" />
+              <span className="text-xs text-muted-foreground">Live</span>
+            </div>
           </div>
         </div>
       </CardHeader>

@@ -1,8 +1,10 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, BackgroundTasks
 from pydantic import BaseModel, Field, condecimal
 from typing import Optional
 from uuid import uuid4
 import random
+import httpx
+import asyncio
 
 
 router = APIRouter(
@@ -51,8 +53,62 @@ class PaymentResponse(BaseModel):
         }
 
 
+async def send_webhook_callbacks(payout_id: str, transaction_id: str):
+    """
+    Simulate webhook callbacks from payment provider
+    
+    This simulates what a real third-party provider would do:
+    1. Wait a bit (processing)
+    2. Send webhook with "processing" status
+    3. Wait more (completing transaction)
+    4. Send webhook with final status ("completed" or "failed")
+    """
+    try:
+        # Simulate initial processing delay (2-4 seconds randomly)
+        initial_delay = random.uniform(2.0, 4.0)
+        await asyncio.sleep(initial_delay)
+        
+        # Send webhook: status = processing
+        async with httpx.AsyncClient() as client:
+            await client.post(
+                "http://localhost:8000/webhooks/payments",
+                json={
+                    "payout_id": payout_id,
+                    "status": "processing",
+                    "transaction_id": transaction_id
+                },
+                timeout=10.0
+            )
+        
+        print(f"Mock Provider: Sent 'processing' webhook for {payout_id}")
+        
+        # Simulate more processing delay (2-5 seconds randomly)
+        processing_delay = random.uniform(2.0, 5.0)
+        await asyncio.sleep(processing_delay)
+        
+        # Determine final status (90% success rate)
+        final_status = "completed" if random.random() < 0.9 else "failed"
+        
+        # Send webhook: status = completed/failed
+        async with httpx.AsyncClient() as client:
+            await client.post(
+                "http://localhost:8000/webhooks/payments",
+                json={
+                    "payout_id": payout_id,
+                    "status": final_status,
+                    "transaction_id": transaction_id
+                },
+                timeout=10.0
+            )
+        
+        print(f"Mock Provider: Sent '{final_status}' webhook for {payout_id}")
+        
+    except Exception as e:
+        print(f"Mock Provider: Error sending webhooks for {payout_id}: {e}")
+
+
 @router.post("/payments", response_model=PaymentResponse)
-async def process_payment(payment: PaymentRequest):
+async def process_payment(payment: PaymentRequest, background_tasks: BackgroundTasks):
     """
     Simulate external payment provider API
     
@@ -102,8 +158,9 @@ async def process_payment(payment: PaymentRequest):
     
     print(f"Mock Provider: Created transaction {transaction_id} with status '{status}'")
     
-    # TODO: In a real system, trigger async webhook after delay
-    # For now, webhooks would need to be triggered manually or via background task
+    # Schedule background task to send webhooks
+    # This simulates what a real payment provider would do asynchronously
+    background_tasks.add_task(send_webhook_callbacks, payment.payout_id, transaction_id)
     
     return PaymentResponse(
         success=True,
