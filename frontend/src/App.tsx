@@ -1,9 +1,9 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import { LoginPage } from "@/components/LoginPage";
-import { Dashboard } from "@/components/Dashboard";
-import { AuthCallback } from "@/pages/AuthCallback";
-import { Toaster } from "@/components/ui/sonner";
-import { useAuth } from "@/contexts/AuthContext";
+import { LoginPage } from "@/components/LoginPage.tsx";
+import { Dashboard } from "@/components/Dashboard.tsx";
+import { AuthCallback } from "@/pages/AuthCallback.tsx";
+import { Toaster } from "@/components/ui/sonner.tsx";
+import { useAuth } from "@/contexts/AuthContext.tsx";
 import { useState } from "react";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {

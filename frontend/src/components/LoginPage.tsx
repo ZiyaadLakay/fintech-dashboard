@@ -1,7 +1,7 @@
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { Wallet } from "lucide-react";
-import { loginWithGoogle, loginWithGitHub } from "@/lib/auth";
+import { loginWithGoogle, loginWithGitHub } from "@/lib/auth.ts";
 import { useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 
