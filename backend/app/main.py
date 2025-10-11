@@ -29,7 +29,7 @@ app.add_middleware(
 # CORS middleware for frontend integration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:5173"],  # Frontend URLs
+    allow_origins=[settings.FRONTEND_URL, "http://localhost:5173"],  # Frontend URLs (Vite dev server on 5173)
     allow_credentials=True,  # IMPORTANT: Required for cookies
     allow_methods=["*"],
     allow_headers=["*"],

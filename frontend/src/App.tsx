@@ -43,7 +43,7 @@ function DashboardPage() {
       user={{
         name: user?.name || "",
         email: user?.email || "",
-        avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || "")}&background=random`,
+        avatar: user?.profile_picture || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || "")}&background=random`,
       }}
       onPayoutCreated={handlePayoutCreated}
     />

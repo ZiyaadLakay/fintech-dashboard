@@ -9,6 +9,7 @@ export interface User {
   name: string;
   email: string;
   oauth_provider: string;
+  profile_picture?: string;
 }
 
 export interface AuthState {
@@ -34,17 +35,20 @@ export function getStoredUser(): User | null {
   const userId = getCookie('user_id');
   const userName = getCookie('user_name');
   const userEmail = getCookie('user_email');
+  const userPicture = getCookie('user_picture');
   
   if (!userId || !userName) return null;
   
   // Remove quotes if present (cookie encoding issue)
   const cleanName = userName.replace(/^["']|["']$/g, '');
   const cleanEmail = userEmail ? userEmail.replace(/^["']|["']$/g, '') : '';
+  const cleanPicture = userPicture ? userPicture.replace(/^["']|["']$/g, '') : '';
   
   return {
     id: userId,
     name: decodeURIComponent(cleanName),
     email: decodeURIComponent(cleanEmail),
+    profile_picture: cleanPicture ? decodeURIComponent(cleanPicture) : undefined,
     oauth_provider: 'oauth'
   };
 }

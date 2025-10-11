@@ -10,6 +10,7 @@ class UserCreate(BaseModel):
     oauth_user_id: str
     name: str
     email: Optional[EmailStr] = None
+    profile_picture: Optional[str] = None
     
     class Config:
         json_schema_extra = {
@@ -17,7 +18,8 @@ class UserCreate(BaseModel):
                 "oauth_provider": "google",
                 "oauth_user_id": "123456789",
                 "name": "John Doe",
-                "email": "john.doe@example.com"
+                "email": "john.doe@example.com",
+                "profile_picture": "https://lh3.googleusercontent.com/a/example"
             }
         }
 
@@ -29,6 +31,7 @@ class UserRead(BaseModel):
     oauth_user_id: str
     name: str
     email: Optional[str] = None
+    profile_picture: Optional[str] = None
     created_at: datetime
     
     class Config:
@@ -40,6 +43,7 @@ class UserRead(BaseModel):
                 "oauth_user_id": "123456789",
                 "name": "John Doe",
                 "email": "john.doe@example.com",
+                "profile_picture": "https://lh3.googleusercontent.com/a/example",
                 "created_at": "2024-01-01T00:00:00Z"
             }
         }

@@ -10,9 +10,14 @@ Usage:
 
 import requests
 import json
+import os
 from typing import Dict, Any
+from dotenv import load_dotenv
 
-BASE_URL = "http://localhost:8000"
+# Load environment variables
+load_dotenv()
+
+BASE_URL = os.getenv("VITE_API_URL", "http://localhost:8000")
 
 
 def print_response(title: str, response: requests.Response):

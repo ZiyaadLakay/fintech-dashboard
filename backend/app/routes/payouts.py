@@ -2,12 +2,16 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session, select
 from typing import List
 from uuid import UUID
+import httpx
 
 from app.db.base import get_session
 from app.models.payout import Payout, PayoutStatus
 from app.models.user import User
 from app.schemas.payout import PayoutCreate, PayoutRead
 from app.core.security import get_current_user
+from app.core.config import get_settings
+
+settings = get_settings()
 
 
 router = APIRouter(
@@ -144,4 +148,99 @@ async def get_payout(
         )
     
     return payout
+
+
+@router.post("/{payout_id}/process", status_code=202)
+async def process_payout(
+    payout_id: UUID,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session)
+):
+    """
+    Process a payout by sending it to the payment provider
+    
+    This endpoint:
+    1. Validates the payout belongs to the user
+    2. Sends the payout to the external payment provider
+    3. Updates the payout with the provider's transaction ID
+    4. Returns acceptance confirmation
+    
+    The payment provider will asynchronously process the payment and
+    send webhooks back to update the status.
+    
+    In production, replace the mock provider URL with the real provider's API.
+    
+    Args:
+        payout_id: UUID of the payout to process
+        current_user: Authenticated user
+        session: Database session
+        
+    Returns:
+        Processing confirmation with transaction ID
+    """
+    # Get the payout
+    payout = session.get(Payout, payout_id)
+    
+    if not payout:
+        raise HTTPException(status_code=404, detail="Payout not found")
+    
+    # Verify payout belongs to authenticated user
+    if payout.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Payout not found")
+    
+    # Can only process pending payouts
+    if payout.status != PayoutStatus.PENDING:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Cannot process payout with status: {payout.status}"
+        )
+    
+    try:
+        # Call the payment provider API
+        # In production, set PAYMENT_PROVIDER_URL in environment variables to the real provider's endpoint
+        # (e.g., https://api.stripe.com/v1/payouts or https://api.paypal.com/v1/payments/payouts)
+        provider_url = settings.PAYMENT_PROVIDER_URL or f"{settings.BACKEND_URL}/mock/payments"
+        
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                provider_url,
+                json={
+                    "payout_id": str(payout_id),
+                    "amount": str(payout.amount),
+                    "currency": payout.currency
+                },
+                timeout=10.0
+            )
+            
+            if response.status_code != 200:
+                error_detail = response.json().get("detail", "Unknown error")
+                raise HTTPException(
+                    status_code=response.status_code,
+                    detail=f"Payment provider error: {error_detail}"
+                )
+            
+            provider_response = response.json()
+            transaction_id = provider_response.get("transaction_id")
+            
+            # Update payout with transaction ID from provider
+            payout.provider_txn_id = transaction_id
+            session.add(payout)
+            session.commit()
+            
+            print(f"Payment sent to provider for payout {payout_id}, transaction: {transaction_id}")
+            
+            return {
+                "success": True,
+                "message": "Payment sent to provider for processing",
+                "payout_id": str(payout_id),
+                "transaction_id": transaction_id,
+                "status": "processing"
+            }
+            
+    except httpx.RequestError as e:
+        print(f"Error calling payment provider: {e}")
+        raise HTTPException(
+            status_code=503,
+            detail="Payment provider unavailable"
+        )
 
