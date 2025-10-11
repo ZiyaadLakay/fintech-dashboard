@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pydantic_settings import BaseSettings
+import os
 
 
 class Settings(BaseSettings):
@@ -32,6 +33,10 @@ class Settings(BaseSettings):
     # Payment Provider Configuration
     # In production, set this to the real payment provider URL (e.g., https://api.stripe.com/v1/payouts)
     PAYMENT_PROVIDER_URL: str = ""  # If empty, will use BACKEND_URL/mock/payments
+
+    def get_port(self) -> int:
+        """Get the actual port the app is running on (Render uses PORT env var)"""
+        return int(os.getenv("PORT", self.BACKEND_PORT))
 
     class Config:
         case_sensitive = False

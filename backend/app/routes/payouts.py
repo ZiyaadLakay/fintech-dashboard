@@ -204,8 +204,9 @@ async def process_payout(
             provider_url = settings.PAYMENT_PROVIDER_URL
         else:
             # Use localhost for mock provider (same service)
-            port = settings.BACKEND_PORT or 8000
-            provider_url = f"http://localhost:{port}/mock/payments"
+            # Get actual port (Render uses PORT env var)
+            port = settings.get_port()
+            provider_url = f"http://127.0.0.1:{port}/mock/payments"
         
         async with httpx.AsyncClient() as client:
             response = await client.post(
