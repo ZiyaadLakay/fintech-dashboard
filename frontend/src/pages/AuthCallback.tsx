@@ -22,50 +22,41 @@ export function AuthCallback() {
       return;
     }
 
-    // OAuth successful - user data is in cookies
-    // Add a small delay to ensure cookies are set
-    const timer = setTimeout(() => {
-      // Helper to get cookie value
-      const getCookie = (name: string) => {
-        const value = `; ${document.cookie}`;
-        const parts = value.split(`; ${name}=`);
-        if (parts.length === 2) return parts.pop()?.split(';').shift() || null;
-        return null;
+    // Get user data from URL parameters (sent by backend)
+    const userId = searchParams.get('user_id');
+    const userName = searchParams.get('user_name');
+    const userEmail = searchParams.get('user_email');
+    const userPicture = searchParams.get('user_picture');
+
+    console.log('OAuth callback - URL params:', { userId, userName, userEmail });
+
+    if (userId && userName) {
+      const user: User = {
+        id: userId,
+        name: userName,
+        email: userEmail || '',
+        profile_picture: userPicture || undefined,
+        oauth_provider: 'oauth'
       };
 
-      const userId = getCookie('user_id');
-      const userName = getCookie('user_name');
-      const userEmail = getCookie('user_email');
-
-      console.log('OAuth callback - cookies:', { userId, userName, userEmail });
-
-      if (userId && userName) {
-        // Remove quotes if present (cookie encoding issue)
-        const cleanName = userName.replace(/^["']|["']$/g, '');
-        const cleanEmail = userEmail ? userEmail.replace(/^["']|["']$/g, '') : '';
-        
-        const user: User = {
-          id: userId,
-          name: decodeURIComponent(cleanName),
-          email: decodeURIComponent(cleanEmail),
-          oauth_provider: 'oauth'
-        };
-
-        console.log('User found, logging in:', user);
-        login(user);
-        
-        // Force redirect after state update
-        console.log('Navigating to dashboard...');
-        setTimeout(() => {
-          navigate('/dashboard', { replace: true });
-        }, 50);
-      } else {
-        console.error('No user data found in cookies');
-        navigate('/?error=no_user_data');
+      console.log('User found, logging in:', user);
+      
+      // Store user in cookies for persistence
+      document.cookie = `user_id=${userId}; path=/; max-age=604800; ${window.location.protocol === 'https:' ? 'secure;' : ''}`;
+      document.cookie = `user_name=${encodeURIComponent(userName)}; path=/; max-age=604800; ${window.location.protocol === 'https:' ? 'secure;' : ''}`;
+      document.cookie = `user_email=${encodeURIComponent(userEmail || '')}; path=/; max-age=604800; ${window.location.protocol === 'https:' ? 'secure;' : ''}`;
+      if (userPicture) {
+        document.cookie = `user_picture=${encodeURIComponent(userPicture)}; path=/; max-age=604800; ${window.location.protocol === 'https:' ? 'secure;' : ''}`;
       }
-    }, 100);
-
-    return () => clearTimeout(timer);
+      
+      login(user);
+      
+      // Redirect to dashboard
+      navigate('/dashboard', { replace: true });
+    } else {
+      console.error('No user data found in URL parameters');
+      navigate('/?error=no_user_data');
+    }
   }, [searchParams, navigate, login]);
 
   return (
