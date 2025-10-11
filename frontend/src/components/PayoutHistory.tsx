@@ -114,10 +114,10 @@ export function PayoutHistory() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <CardTitle>Payout History</CardTitle>
-            <CardDescription>View and manage your payout requests</CardDescription>
+            <CardDescription className="hidden sm:block">View and manage your payout requests</CardDescription>
           </div>
           <div className="flex items-center gap-3">
             <Button
@@ -150,16 +150,16 @@ export function PayoutHistory() {
           />
         </div>
 
-        {/* Table */}
-        <div className="border rounded-xl overflow-hidden">
+        {/* Table - Scrollable on mobile */}
+        <div className="border rounded-xl overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/50">
-                <TableHead>Payout ID</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Currency</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Created Date</TableHead>
+                <TableHead className="min-w-[120px]">Payout ID</TableHead>
+                <TableHead className="min-w-[100px]">Amount</TableHead>
+                <TableHead className="min-w-[80px]">Currency</TableHead>
+                <TableHead className="min-w-[100px]">Status</TableHead>
+                <TableHead className="min-w-[120px]">Created Date</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -172,18 +172,18 @@ export function PayoutHistory() {
               ) : (
                 currentPayouts.map((payout) => (
                   <TableRow key={payout.id}>
-                    <TableCell className="font-mono text-sm">{payout.id}</TableCell>
-                    <TableCell>
+                    <TableCell className="font-mono text-xs sm:text-sm">{payout.id}</TableCell>
+                    <TableCell className="text-sm">
                       {payout.amount.toLocaleString("en-US", {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,
                       })}
                     </TableCell>
-                    <TableCell>{payout.currency}</TableCell>
+                    <TableCell className="text-sm">{payout.currency}</TableCell>
                     <TableCell>
                       <StatusBadge status={payout.status} />
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
+                    <TableCell className="text-muted-foreground text-xs sm:text-sm">
                       {new Date(payout.createdDate).toLocaleDateString("en-US", {
                         year: "numeric",
                         month: "short",
@@ -199,8 +199,8 @@ export function PayoutHistory() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p className="text-xs sm:text-sm text-muted-foreground">
               Showing {startIndex + 1}-{Math.min(endIndex, filteredPayouts.length)} of{" "}
               {filteredPayouts.length} payouts
             </p>
@@ -213,7 +213,7 @@ export function PayoutHistory() {
               >
                 <ChevronLeft className="w-4 h-4" />
               </Button>
-              <span className="text-sm">
+              <span className="text-xs sm:text-sm">
                 Page {currentPage} of {totalPages}
               </span>
               <Button

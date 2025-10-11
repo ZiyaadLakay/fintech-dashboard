@@ -22,13 +22,13 @@ export function Sidebar({ activeView, onNavigate, onLogout, user }: SidebarProps
   ];
 
   return (
-    <div className="w-[220px] h-screen bg-sidebar border-r border-sidebar-border flex flex-col">
+    <div className="w-[220px] h-full bg-sidebar border-r border-sidebar-border flex flex-col">
       {/* Logo */}
       <div className="p-6 flex items-center gap-3">
         <div className="w-8 h-8 bg-gradient-to-br from-[#3B82F6] to-[#9333EA] rounded-lg flex items-center justify-center">
           <Wallet className="w-5 h-5 text-white" />
         </div>
-        <span className="text-lg">TymePay</span>
+        <span className="text-lg font-semibold">TymePay</span>
       </div>
 
       <Separator className="bg-sidebar-border" />

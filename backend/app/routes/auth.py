@@ -264,13 +264,23 @@ async def auth_google_callback(
             }
         )
         
-        # Set httpOnly cookie with token
-        response = RedirectResponse(url=f"{settings.FRONTEND_URL}/auth/callback")
-        
         # Use samesite="none" in production for cross-site cookies (Vercel + Render)
         # Use samesite="lax" in development for localhost
         samesite_setting = "none" if is_production() else "lax"
         
+        # Build redirect URL with user data as query parameters
+        # This is needed because cookies can't be shared across domains (Render -> Vercel)
+        from urllib.parse import urlencode, quote
+        callback_params = {
+            'user_id': str(user.id),
+            'user_name': user.name,
+            'user_email': user.email or '',
+            'user_picture': user.profile_picture or ''
+        }
+        callback_url = f"{settings.FRONTEND_URL}/auth/callback?{urlencode(callback_params)}"
+        response = RedirectResponse(url=callback_url)
+        
+        # Still set httpOnly cookie with token for API requests
         response.set_cookie(
             key="access_token",
             value=access_token,
@@ -278,44 +288,6 @@ async def auth_google_callback(
             secure=is_production(),  # HTTPS only in production (required for samesite=none)
             samesite=samesite_setting,     # Cross-site cookies in production
             max_age=604800,     # 7 days (same as token expiration)
-            path="/"
-        )
-        
-        # Set individual user cookies (simpler than JSON encoding)
-        response.set_cookie(
-            key="user_id",
-            value=str(user.id),
-            httponly=False,
-            secure=is_production(),
-            samesite=samesite_setting,
-            max_age=604800,
-            path="/"
-        )
-        response.set_cookie(
-            key="user_name",
-            value=user.name,
-            httponly=False,
-            secure=is_production(),
-            samesite=samesite_setting,
-            max_age=604800,
-            path="/"
-        )
-        response.set_cookie(
-            key="user_email",
-            value=user.email or "",
-            httponly=False,
-            secure=is_production(),
-            samesite=samesite_setting,
-            max_age=604800,
-            path="/"
-        )
-        response.set_cookie(
-            key="user_picture",
-            value=user.profile_picture or "",
-            httponly=False,
-            secure=is_production(),
-            samesite=samesite_setting,
-            max_age=604800,
             path="/"
         )
         
@@ -419,56 +391,27 @@ async def auth_github_callback(
             }
         )
         
-        # Set httpOnly cookie with token
-        response = RedirectResponse(url=f"{settings.FRONTEND_URL}/auth/callback")
-        
         # Use samesite="none" in production for cross-site cookies (Vercel + Render)
         # Use samesite="lax" in development for localhost
         samesite_setting = "none" if is_production() else "lax"
         
+        # Build redirect URL with user data as query parameters
+        # This is needed because cookies can't be shared across domains (Render -> Vercel)
+        callback_params = {
+            'user_id': str(user.id),
+            'user_name': user.name,
+            'user_email': user.email or '',
+            'user_picture': user.profile_picture or ''
+        }
+        callback_url = f"{settings.FRONTEND_URL}/auth/callback?{urlencode(callback_params)}"
+        response = RedirectResponse(url=callback_url)
+        
+        # Still set httpOnly cookie with token for API requests
         response.set_cookie(
             key="access_token",
             value=access_token,
             httponly=True,
             secure=is_production(),  # HTTPS only in production
-            samesite=samesite_setting,
-            max_age=604800,
-            path="/"
-        )
-        
-        # Set individual user cookies (simpler than JSON encoding)
-        response.set_cookie(
-            key="user_id",
-            value=str(user.id),
-            httponly=False,
-            secure=is_production(),
-            samesite=samesite_setting,
-            max_age=604800,
-            path="/"
-        )
-        response.set_cookie(
-            key="user_name",
-            value=user.name,
-            httponly=False,
-            secure=is_production(),
-            samesite=samesite_setting,
-            max_age=604800,
-            path="/"
-        )
-        response.set_cookie(
-            key="user_email",
-            value=user.email or "",
-            httponly=False,
-            secure=is_production(),
-            samesite=samesite_setting,
-            max_age=604800,
-            path="/"
-        )
-        response.set_cookie(
-            key="user_picture",
-            value=user.profile_picture or "",
-            httponly=False,
-            secure=is_production(),
             samesite=samesite_setting,
             max_age=604800,
             path="/"
