@@ -10,6 +10,15 @@ class Settings(BaseSettings):
     WEBHOOK_SECRET: str = "mywebhooksecret"
     ENVIRONMENT: str = "local"
     
+    # OAuth Settings
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    GITHUB_CLIENT_ID: str = ""
+    GITHUB_CLIENT_SECRET: str = ""
+    
+    # Frontend URL
+    FRONTEND_URL: str = "http://localhost:3000"
+    
     class Config:
         case_sensitive = False
         env_file = ".env"

@@ -1,8 +1,10 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
+from starlette.middleware.sessions import SessionMiddleware
 from app.core.config import get_settings
 from app.db.init_db import init_db
-from app.routes import payouts, webhooks, mock_provider
+from app.routes import auth, payouts, webhooks, mock_provider, logout
 
 # Load environment variables from .env file
 load_dotenv()
@@ -12,13 +14,30 @@ settings = get_settings()
 
 app = FastAPI(
     title="TymePay API",
-    description="TymePay backend service for managing payouts",
+    description="TymePay backend service for managing payouts with OAuth & JWT authentication",
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc"
 )
 
+# Session middleware for OAuth (must be before CORS)
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=settings.JWT_SECRET
+)
+
+# CORS middleware for frontend integration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://localhost:5173"],  # Frontend URLs
+    allow_credentials=True,  # IMPORTANT: Required for cookies
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 # Include routers
+app.include_router(auth.router)
+app.include_router(logout.router)
 app.include_router(payouts.router)
 app.include_router(webhooks.router)
 app.include_router(mock_provider.router)

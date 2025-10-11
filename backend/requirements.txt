@@ -9,4 +9,10 @@ httpx
 pytest
 pydantic-settings
 requests
+pyjwt
+python-jose[cryptography]
+passlib[bcrypt]
+authlib
+itsdangerous
+python-multipart
 
