@@ -67,8 +67,9 @@ async def send_webhook_callbacks(payout_id: str, transaction_id: str):
     4. Send webhook with final status ("completed" or "failed")
     """
     try:
-        # Build webhook URL from settings
-        webhook_url = f"{settings.BACKEND_URL}/webhooks/payments"
+        # Build webhook URL - use localhost for same-service calls
+        port = settings.BACKEND_PORT or 8000
+        webhook_url = f"http://localhost:{port}/webhooks/payments"
         
         # Simulate initial processing delay (2-8 seconds randomly)
         initial_delay = random.uniform(2.0, 8.0)
