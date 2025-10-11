@@ -8,4 +8,5 @@ pydantic[email]
 httpx
 pytest
 pydantic-settings
+requests
 
