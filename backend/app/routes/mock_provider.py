@@ -64,8 +64,8 @@ async def send_webhook_callbacks(payout_id: str, transaction_id: str):
     4. Send webhook with final status ("completed" or "failed")
     """
     try:
-        # Simulate initial processing delay (2-4 seconds randomly)
-        initial_delay = random.uniform(2.0, 4.0)
+        # Simulate initial processing delay (2-8 seconds randomly)
+        initial_delay = random.uniform(2.0, 8.0)
         await asyncio.sleep(initial_delay)
         
         # Send webhook: status = processing
