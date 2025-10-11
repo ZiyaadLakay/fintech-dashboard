@@ -146,8 +146,8 @@ docker logs tymepay-backend
 ## Next Steps
 
 - Explore the API documentation at http://localhost:8000/docs
-- Check out the main [README.md](./README.md) for architecture details
-- See [backend/README.md](./backend/README.md) for backend-specific documentation
+- Check out the main [README.md](../README.md) for architecture details
+- See [BACKEND.md](./BACKEND.md) for backend-specific documentation
 - Review the project structure in the README files
 
 ## Manual Setup (Without Docker)

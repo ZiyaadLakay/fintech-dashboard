@@ -460,9 +460,9 @@ Required environment variables (see `.env.example`):
 ## Related Documentation
 
 - [Models Documentation](./MODELS.md) - Database models and schemas
-- [Main README](./README.md) - Project overview and setup
-- [Docker Guide](../DOCKER.md) - Docker setup and usage
-- [Quick Start](../QUICKSTART.md) - Get started quickly
+- [Backend README](./BACKEND.md) - Project overview and setup
+- [Docker Guide](./DOCKER.md) - Docker setup and usage
+- [Quick Start](./QUICKSTART.md) - Get started quickly
 
 ---
 
@@ -473,4 +473,3 @@ For issues or questions:
 2. Review the error message and status code
 3. Check application logs: `docker logs tymepay-backend`
 4. Verify database connectivity: `docker exec -it tymepay-db psql -U postgres -d tymepay`
-

@@ -130,7 +130,7 @@ Hot reloading is enabled for both frontend and backend - changes to source files
 - `./scripts/logs.sh` - View real-time logs
 - `./scripts/clean.sh` - Clean up Docker resources
 
-See `scripts/README.md` for more details on available commands.
+See [docs/SCRIPTS.md](docs/SCRIPTS.md) for more details on available commands.
 
 ### Manual Setup (Without Docker)
 
@@ -152,3 +152,109 @@ cp .env.example .env
 # Edit .env with your database URL
 uvicorn app.main:app --reload
 # Available at http://localhost:8000
+```
+
+---
+
+## 📚 Documentation
+
+Complete documentation is available in the [`docs/`](docs/) folder:
+
+### Getting Started
+- **[Quick Start Guide](docs/QUICKSTART.md)** - Get TymePay running in under 5 minutes
+- **[Docker Setup](docs/DOCKER.md)** - Detailed Docker configuration and usage
+- **[Scripts Guide](docs/SCRIPTS.md)** - Helper scripts for development
+
+### Backend Documentation
+- **[API Reference](docs/API.md)** - Complete API endpoints and examples
+- **[Backend Guide](docs/BACKEND.md)** - Backend setup and development
+- **[Database Models](docs/MODELS.md)** - Database schema and relationships
+- **[Seeding Guide](docs/SEEDING.md)** - Database seeding for development
+
+### Testing
+- **[Postman Collection](docs/POSTMAN.md)** - API testing with Postman
+  - Import `backend/TymePay-API.postman_collection.json`
+  - Import `backend/TymePay-API.postman_environment.json`
+
+### Other
+- **[Attributions](docs/ATTRIBUTIONS.md)** - Third-party resources and licenses
+
+---
+
+## 🧪 Testing
+
+### Quick API Test
+
+```bash
+# Make sure the backend is running
+./scripts/start-dev.sh
+
+# In another terminal, test the API
+curl http://localhost:8000/health
+
+# Run the full test suite
+cd backend
+python test_api.py
+```
+
+### Using Postman
+
+1. Import the Postman collection from `backend/TymePay-API.postman_collection.json`
+2. Import the environment from `backend/TymePay-API.postman_environment.json`
+3. Run "Get Auth Token" to authenticate
+4. Test all endpoints!
+
+See [docs/POSTMAN.md](docs/POSTMAN.md) for detailed instructions.
+
+---
+
+## 🚢 Deployment
+
+The application is ready for deployment on modern cloud platforms:
+
+### Recommended Platforms
+- **Frontend**: Vercel, Netlify, or Cloudflare Pages
+- **Backend**: Render, Fly.io, Railway, or AWS ECS
+- **Database**: Supabase, Neon, or managed PostgreSQL on your cloud provider
+
+### Environment Variables
+
+Make sure to set these in your deployment:
+
+**Backend:**
+```bash
+DATABASE_URL=postgresql://user:pass@host:5432/tymepay
+JWT_SECRET=your-secure-secret-key
+WEBHOOK_SECRET=your-webhook-secret
+ENVIRONMENT=production
+FRONTEND_URL=https://your-frontend-url.com
+GOOGLE_CLIENT_ID=your-google-oauth-client-id
+GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
+GITHUB_CLIENT_ID=your-github-oauth-client-id
+GITHUB_CLIENT_SECRET=your-github-oauth-client-secret
+```
+
+**Frontend:**
+```bash
+VITE_API_URL=https://your-backend-url.com
+```
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+---
+
+## 📄 License
+
+This project is open source and available under the MIT License.
+
+---
+
+## 🙏 Acknowledgments
+
+- Built with [FastAPI](https://fastapi.tiangolo.com/)
+- UI components from [shadcn/ui](https://ui.shadcn.com/)
+- Photos from [Unsplash](https://unsplash.com)
