@@ -1,18 +1,11 @@
 services:
-  # PostgreSQL Database
-  - type: pserv
-    name: tymepay-db
-    env: docker
-    plan: free
-    region: oregon
-    ipAllowList: []
-
   # FastAPI Backend
   - type: web
     name: tymepay-api
     runtime: python
     plan: free
     region: oregon
+    rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
@@ -26,17 +19,12 @@ services:
         value: production
       - key: JWT_SECRET
         generateValue: true
-        sync: false
       - key: WEBHOOK_SECRET
         generateValue: true
-        sync: false
       - key: FRONTEND_URL
         sync: false
-      - key: BACKEND_URL
-        fromService:
-          type: web
-          name: tymepay-api
-          property: url
+      - key: BACKEND_HOST
+        value: 0.0.0.0
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
