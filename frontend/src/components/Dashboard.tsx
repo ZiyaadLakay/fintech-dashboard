@@ -1,8 +1,10 @@
+import React, { useState, useEffect } from "react";
 import { Sidebar } from "./Sidebar";
 import { CreatePayout } from "./CreatePayout";
 import { PayoutHistory } from "./PayoutHistory";
 import { Card, CardContent } from "./ui/card";
 import { Bell, TrendingUp, DollarSign, Clock, CheckCircle } from "lucide-react";
+import { getPayouts, calculatePayoutStats, type PayoutStats } from "../lib/api";
 
 interface DashboardProps {
   activeView: "dashboard" | "create" | "history";
@@ -24,6 +26,44 @@ export function Dashboard({
   onPayoutCreated,
 }: DashboardProps) {
   const firstName = user.name.split(" ")[0];
+  const [stats, setStats] = useState<PayoutStats>({
+    total_amount: 0,
+    pending_count: 0,
+    processing_count: 0,
+    completed_count: 0,
+    failed_count: 0,
+    completed_this_month: 0,
+  });
+  const [isLoadingStats, setIsLoadingStats] = useState(true);
+
+  // Fetch payouts and calculate stats
+  const fetchStats = async () => {
+    try {
+      const payouts = await getPayouts();
+      const calculatedStats = calculatePayoutStats(payouts);
+      setStats(calculatedStats);
+    } catch (error) {
+      console.error("Error fetching stats:", error);
+    } finally {
+      setIsLoadingStats(false);
+    }
+  };
+
+  // Fetch stats on mount and when a payout is created
+  useEffect(() => {
+    fetchStats();
+    
+    // Poll for updates every 5 seconds
+    const interval = setInterval(fetchStats, 5000);
+    
+    return () => clearInterval(interval);
+  }, []);
+
+  // Refetch when payout is created
+  const handlePayoutCreated = () => {
+    fetchStats();
+    onPayoutCreated();
+  };
 
   return (
     <div className="flex h-screen bg-background">
@@ -65,11 +105,21 @@ export function Dashboard({
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm text-muted-foreground">Total Payouts</p>
-                        <h3 className="text-2xl mt-1">$12,450.50</h3>
-                        <p className="text-xs text-success mt-1 flex items-center gap-1">
-                          <TrendingUp className="w-3 h-3" />
-                          +12% from last month
-                        </p>
+                        {isLoadingStats ? (
+                          <div className="h-8 w-32 bg-muted animate-pulse rounded mt-1" />
+                        ) : (
+                          <>
+                            <h3 className="text-2xl mt-1">
+                              ${stats.total_amount.toLocaleString('en-US', {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              })}
+                            </h3>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              {stats.completed_count} completed
+                            </p>
+                          </>
+                        )}
                       </div>
                       <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
                         <DollarSign className="w-6 h-6 text-primary" />
@@ -83,10 +133,20 @@ export function Dashboard({
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm text-muted-foreground">Pending</p>
-                        <h3 className="text-2xl mt-1">3</h3>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          Awaiting processing
-                        </p>
+                        {isLoadingStats ? (
+                          <div className="h-8 w-16 bg-muted animate-pulse rounded mt-1" />
+                        ) : (
+                          <>
+                            <h3 className="text-2xl mt-1">
+                              {stats.pending_count + stats.processing_count}
+                            </h3>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              {stats.processing_count > 0 
+                                ? `${stats.processing_count} processing` 
+                                : 'Awaiting processing'}
+                            </p>
+                          </>
+                        )}
                       </div>
                       <div className="w-12 h-12 bg-warning/10 rounded-xl flex items-center justify-center">
                         <Clock className="w-6 h-6 text-warning" />
@@ -100,10 +160,16 @@ export function Dashboard({
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm text-muted-foreground">Completed</p>
-                        <h3 className="text-2xl mt-1">18</h3>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          This month
-                        </p>
+                        {isLoadingStats ? (
+                          <div className="h-8 w-16 bg-muted animate-pulse rounded mt-1" />
+                        ) : (
+                          <>
+                            <h3 className="text-2xl mt-1">{stats.completed_this_month}</h3>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              This month
+                            </p>
+                          </>
+                        )}
                       </div>
                       <div className="w-12 h-12 bg-success/10 rounded-xl flex items-center justify-center">
                         <CheckCircle className="w-6 h-6 text-success" />
@@ -131,7 +197,7 @@ export function Dashboard({
 
           {activeView === "create" && (
             <div className="flex justify-center">
-              <CreatePayout onPayoutCreated={onPayoutCreated} />
+              <CreatePayout onPayoutCreated={handlePayoutCreated} />
             </div>
           )}
 

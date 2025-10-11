@@ -1,7 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, BackgroundTasks
 from sqlmodel import Session, select
 from typing import List
 from uuid import UUID
+import httpx
+import asyncio
 
 from app.db.base import get_session
 from app.models.payout import Payout, PayoutStatus
@@ -144,4 +146,140 @@ async def get_payout(
         )
     
     return payout
+
+
+async def simulate_webhook_callback(payout_id: str, transaction_id: str):
+    """
+    Simulate webhook callback from payment provider after processing delay
+    """
+    import random
+    
+    # Simulate initial processing delay (2-4 seconds randomly)
+    initial_delay = random.uniform(2.0, 8.0)
+    await asyncio.sleep(initial_delay)
+    
+    try:
+        # Call webhook to update status to processing
+        async with httpx.AsyncClient() as client:
+            await client.post(
+                "http://localhost:8000/webhooks/payments",
+                json={
+                    "payout_id": payout_id,
+                    "status": "processing",
+                    "transaction_id": transaction_id
+                },
+                timeout=10.0
+            )
+        
+        # Simulate more processing delay (2-5 seconds randomly)
+        processing_delay = random.uniform(2.0, 5.0)
+        await asyncio.sleep(processing_delay)
+        
+        # Call webhook to update status to completed (90% success rate)
+        final_status = "completed" if random.random() < 0.9 else "failed"
+        
+        async with httpx.AsyncClient() as client:
+            await client.post(
+                "http://localhost:8000/webhooks/payments",
+                json={
+                    "payout_id": payout_id,
+                    "status": final_status,
+                    "transaction_id": transaction_id
+                },
+                timeout=10.0
+            )
+            
+        print(f"Webhook simulation completed for payout {payout_id} with status: {final_status}")
+    except Exception as e:
+        print(f"Error in webhook simulation: {e}")
+
+
+@router.post("/{payout_id}/simulate", status_code=202)
+async def simulate_payout_processing(
+    payout_id: UUID,
+    background_tasks: BackgroundTasks,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session)
+):
+    """
+    Simulate the complete payment processing flow for a payout
+    
+    This endpoint simulates:
+    1. Sending payout to mock payment provider
+    2. Provider returns transaction ID
+    3. Provider processes payment (async)
+    4. Provider sends webhook callbacks with status updates
+    
+    Args:
+        payout_id: UUID of the payout to process
+        background_tasks: FastAPI background tasks
+        current_user: Authenticated user
+        session: Database session
+        
+    Returns:
+        Acceptance message with transaction ID
+    """
+    # Get the payout
+    payout = session.get(Payout, payout_id)
+    
+    if not payout:
+        raise HTTPException(status_code=404, detail="Payout not found")
+    
+    # Verify payout belongs to authenticated user
+    if payout.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Payout not found")
+    
+    # Can only simulate pending payouts
+    if payout.status != PayoutStatus.PENDING:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Cannot simulate payout with status: {payout.status}"
+        )
+    
+    try:
+        # Step 1: Call mock payment provider
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                "http://localhost:8000/mock/payments",
+                json={
+                    "payout_id": str(payout_id),
+                    "amount": str(payout.amount),
+                    "currency": payout.currency
+                },
+                timeout=10.0
+            )
+            
+            if response.status_code != 200:
+                raise HTTPException(
+                    status_code=response.status_code,
+                    detail="Payment provider rejected the request"
+                )
+            
+            provider_response = response.json()
+            transaction_id = provider_response.get("transaction_id")
+            
+            # Update payout with transaction ID
+            payout.provider_txn_id = transaction_id
+            session.add(payout)
+            session.commit()
+            
+            print(f"Payment initiated for payout {payout_id}, transaction: {transaction_id}")
+            
+            # Step 2: Schedule webhook callbacks in background
+            background_tasks.add_task(simulate_webhook_callback, str(payout_id), transaction_id)
+            
+            return {
+                "success": True,
+                "message": "Payment processing initiated",
+                "payout_id": str(payout_id),
+                "transaction_id": transaction_id,
+                "status": "accepted"
+            }
+            
+    except httpx.RequestError as e:
+        print(f"Error calling payment provider: {e}")
+        raise HTTPException(
+            status_code=503,
+            detail="Payment provider unavailable"
+        )
 
