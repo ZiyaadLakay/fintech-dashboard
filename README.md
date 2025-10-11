@@ -106,19 +106,27 @@ Mock Payment Provider (internal FastAPI route)
 
 ### Docker Setup (Recommended)
 
-The easiest way to get started is using Docker:
+The easiest way to get started is using Docker. This will start the entire stack:
+- PostgreSQL database on port 5432
+- Backend API on http://localhost:8000
+- Frontend on http://localhost:3000
 
 ```bash
-# Start the development environment
+# Start the development environment (all services)
 ./scripts/start-dev.sh
 
-# The frontend will be available at http://localhost:3000
-# Hot reloading is enabled - changes to source files will automatically refresh
+# The services will be available at:
+# - Frontend: http://localhost:3000
+# - Backend API: http://localhost:8000
+# - API Docs: http://localhost:8000/docs
+# - Database: localhost:5432
 ```
 
+Hot reloading is enabled for both frontend and backend - changes to source files will automatically refresh.
+
 **Available Scripts:**
-- `./scripts/start-dev.sh` - Start the frontend dev server
-- `./scripts/stop-dev.sh` - Stop the dev server
+- `./scripts/start-dev.sh` - Start all services (frontend + backend + database)
+- `./scripts/stop-dev.sh` - Stop all services
 - `./scripts/logs.sh` - View real-time logs
 - `./scripts/clean.sh` - Clean up Docker resources
 
@@ -137,6 +145,10 @@ npm run dev
 #### Backend Setup
 ```bash
 cd backend
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env
+# Edit .env with your database URL
 uvicorn app.main:app --reload
+# Available at http://localhost:8000

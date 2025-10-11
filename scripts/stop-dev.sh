@@ -2,9 +2,9 @@
 
 # Script to stop the development environment
 
-echo "🛑 Stopping Fintech Dashboard..."
+echo "🛑 Stopping TymePay Dashboard..."
 
-cd "$(dirname "$0")/../frontend" || exit
+cd "$(dirname "$0")/.." || exit
 
 # Stop the Docker containers
 docker compose down
