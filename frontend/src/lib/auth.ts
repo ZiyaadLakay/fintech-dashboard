@@ -74,6 +74,16 @@ export function loginWithGitHub(): void {
 }
 
 /**
+ * Delete a cookie by name
+ */
+function deleteCookie(name: string): void {
+  // Set expiry to past date to delete cookie
+  // Use both with and without domain to ensure deletion in all scenarios
+  document.cookie = `${name}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+  document.cookie = `${name}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; domain=${window.location.hostname}`;
+}
+
+/**
  * Logout user (clears cookies on backend and localStorage)
  */
 export async function logout(): Promise<void> {
@@ -81,6 +91,14 @@ export async function logout(): Promise<void> {
     // Clear token from localStorage
     localStorage.removeItem('access_token');
     
+    // Clear all user cookies on frontend (important for cross-domain deployments)
+    deleteCookie('user_id');
+    deleteCookie('user_name');
+    deleteCookie('user_email');
+    deleteCookie('user_picture');
+    deleteCookie('access_token');
+    
+    // Also call backend logout (best effort - may not work cross-domain)
     await fetch(`${API_URL}/auth/logout`, {
       method: 'POST',
       credentials: 'include', // Send cookies
