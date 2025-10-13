@@ -10,14 +10,38 @@ from app.models.user import User
 from app.schemas.payout import PayoutCreate, PayoutRead
 from app.core.security import get_current_user
 from app.core.config import get_settings
+from app.core.tracing import trace_span
+from app.core.logging import get_logger
 
 settings = get_settings()
+logger = get_logger()
 
 
 router = APIRouter(
     prefix="/payouts",
     tags=["payouts"]
 )
+
+
+@trace_span("save_payout_to_db")
+def save_payout_to_db(payout: Payout, session: Session) -> Payout:
+    """
+    Save payout to database with tracing.
+    
+    This function demonstrates tracing on a synchronous DB operation.
+    The execution time is logged with correlation ID for observability.
+    
+    Args:
+        payout: Payout instance to save
+        session: Database session
+        
+    Returns:
+        Saved payout with generated ID
+    """
+    session.add(payout)
+    session.commit()
+    session.refresh(payout)
+    return payout
 
 
 @router.post("", response_model=PayoutRead, status_code=201)
@@ -30,6 +54,7 @@ async def create_payout(
     Create a new payout request (requires authentication)
     
     Requires a valid JWT token in the Authorization header.
+    This endpoint demonstrates function-level tracing on DB operations.
     
     Args:
         payout_data: Payout creation data (amount and currency)
@@ -55,12 +80,16 @@ async def create_payout(
         status=PayoutStatus.PENDING
     )
     
-    # Save to database
-    session.add(payout)
-    session.commit()
-    session.refresh(payout)
+    # Save to database with tracing
+    payout = save_payout_to_db(payout, session)
     
-    print(f"Created payout: {payout.id} for user {current_user.name} - {payout.amount} {payout.currency}")
+    logger.info(
+        "payout_created",
+        payout_id=str(payout.id),
+        user_name=current_user.name,
+        amount=str(payout.amount),
+        currency=payout.currency
+    )
     
     return payout
 
