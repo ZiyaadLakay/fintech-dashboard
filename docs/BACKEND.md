@@ -1,199 +1,183 @@
-# TymePay Backend
+# Backend Guide
 
-A FastAPI-based backend service for TymePay, a fintech payment platform.
+FastAPI backend for TymePay fintech platform.
 
-## Setup
+---
 
-### Prerequisites
-
-- Python 3.9 or higher
-- PostgreSQL database
-
-### Installation
-
-1. Clone the repository and navigate to the backend directory:
-```bash
-cd backend
-```
-
-2. Create a virtual environment:
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
-
-3. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
-
-4. Configure environment variables:
-```bash
-cp .env.example .env
-# Edit .env with your actual configuration values
-```
-
-### Environment Variables
-
-The application uses the following environment variables (see `.env.example`):
-
-- `DATABASE_URL`: PostgreSQL connection string
-- `JWT_SECRET`: Secret key for JWT token generation
-- `WEBHOOK_SECRET`: Secret key for webhook verification
-- `ENVIRONMENT`: Current environment (local, dev, staging, production)
-
-## Running the Application
+## Quick Start
 
 ### Docker (Recommended)
 
-The easiest way to run the backend with a PostgreSQL database:
-
 ```bash
-# From the backend directory
+# Start backend + database
+cd backend
 docker compose up --build
 
-# Or from the root directory to run the entire stack (frontend + backend + database)
+# Or start entire stack from root
 cd ..
 ./scripts/start-dev.sh
 ```
 
-The API will be available at `http://localhost:8000`
+API available at: http://localhost:8000
 
-### Development Mode (Local)
+---
 
-Start the FastAPI development server with auto-reload:
+## Manual Setup
+
+### Prerequisites
+
+- Python 3.9+
+- PostgreSQL database
+
+### Installation
 
 ```bash
+cd backend
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+# Edit .env with your database URL
 uvicorn app.main:app --reload
 ```
 
-The API will be available at `http://localhost:8000`
+---
 
-**Note**: On startup, the application will:
-- Load configuration from `.env` file
-- Display the current environment
-- Initialize the database and create all tables automatically
+## Environment Variables
 
-### API Documentation
-
-Once the server is running, you can access:
-- Swagger UI: `http://localhost:8000/docs`
-- ReDoc: `http://localhost:8000/redoc`
-
-## Health Check
-
-The `/health` endpoint provides a simple health check to verify that the service is running:
+Required in `.env` file:
 
 ```bash
-curl http://localhost:8000/health
+DATABASE_URL=postgresql://postgres:password@localhost:5432/tymepay
+JWT_SECRET=your-secret-key
+WEBHOOK_SECRET=your-webhook-secret
+ENVIRONMENT=local
 ```
 
-Expected response:
-```json
-{
-  "status": "healthy",
-  "environment": "local"
-}
-```
-
-This endpoint can be used by monitoring tools, load balancers, and container orchestration platforms to verify service availability. It also returns the current environment for easy identification.
+---
 
 ## Project Structure
 
 ```
 backend/
 ├── app/
-│   ├── main.py          # FastAPI application entry point
-│   ├── core/            # Core functionality (config, security, logging)
-│   ├── db/              # Database configuration and initialization
-│   ├── models/          # SQLModel database models
-│   ├── schemas/         # Pydantic schemas for request/response
-│   ├── routes/          # API route handlers
-│   └── utils/           # Utility functions
-├── requirements.txt     # Python dependencies
-├── .env.example        # Example environment variables
-└── README.md           # This file
+│   ├── main.py          # Application entry point
+│   ├── core/            # Config, security, logging
+│   ├── db/              # Database configuration
+│   ├── models/          # Database models
+│   ├── schemas/         # Pydantic schemas
+│   ├── routes/          # API endpoints
+│   └── utils/           # Utilities
+├── requirements.txt     # Dependencies
+└── seed.py             # Database seeding script
 ```
+
+---
 
 ## API Endpoints
 
-The backend provides the following API endpoints:
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/payouts` | Create payout |
+| `GET` | `/payouts` | List payouts |
+| `GET` | `/payouts/{id}` | Get payout |
+| `POST` | `/webhooks/payments` | Webhook endpoint |
+| `POST` | `/mock/payments` | Mock provider |
 
-### Payouts
-- `POST /payouts` - Create a new payout
-- `GET /payouts` - List payouts (paginated)
-- `GET /payouts/{id}` - Get specific payout
+See [API Reference](API.md) for complete documentation.
 
-### Webhooks
-- `POST /webhooks/payments` - Receive payment status updates
+---
 
-### Mock Provider
-- `POST /mock/payments` - Simulate payment processing
-- `GET /mock/health` - Mock provider health check
+## Database
 
-See [API.md](./API.md) for complete API documentation with examples.
+### Initialize
 
-## Development
+Database tables are created automatically on startup.
 
-### Database Management
-
-#### Initialize Database
-
-Creates tables (happens automatically on startup):
+Manual initialization:
 
 ```bash
 python -m app.db.init_db
 ```
 
-#### Seed Database
-
-Populate with test data for development:
+### Seed Test Data
 
 ```bash
-# Seed with test data
+# Seed database
 python seed.py
 
-# Clear existing data and reseed
+# Clear and reseed
 python seed.py --clear
 
-# Only create users (no payouts)
+# Only users
 python seed.py --users-only
 ```
 
-Or use the script (works with Docker or local):
+See [Seeding Guide](SEEDING.md) for details.
+
+---
+
+## Testing
+
+### API Tests
 
 ```bash
-./scripts/seed-db.sh
-./scripts/seed-db.sh --clear
-```
-
-**Test Data Created:**
-- 4 test users (Google, GitHub, test providers)
-- 12+ sample payouts across all statuses
-- Multiple currencies (USD, EUR, GBP)
-- Realistic timestamps (distributed over 10 days)
-
-### Running Tests
-
-#### Automated API Tests
-
-Run the test script to verify all endpoints:
-
-```bash
-# Make sure the backend is running first
+# Make sure backend is running
 python test_api.py
 ```
 
-This will test:
-- Health check endpoint
-- Payout creation and retrieval
-- Mock provider integration
-- Webhook processing
-- Complete payout workflow
-
-#### Unit Tests
+### Health Check
 
 ```bash
-pytest
+curl http://localhost:8000/health
 ```
 
+---
+
+## API Documentation
+
+Interactive documentation:
+
+- **Swagger UI:** http://localhost:8000/docs
+- **ReDoc:** http://localhost:8000/redoc
+
+---
+
+## Development
+
+### Hot Reload
+
+Changes to `backend/app/` automatically reload the server.
+
+### View Logs
+
+```bash
+# Docker
+docker logs tymepay-backend
+
+# Local
+# Logs output to console
+```
+
+### Database Access
+
+```bash
+# Docker
+docker exec -it tymepay-db psql -U postgres -d tymepay
+
+# Local
+psql postgresql://postgres:password@localhost:5432/tymepay
+```
+
+---
+
+## Next Steps
+
+- Review [API Reference](API.md)
+- Understand [Database Models](MODELS.md)
+- Import [Postman Collection](POSTMAN.md)
+- Deploy with [Deployment Guide](DEPLOYMENT.md)
+
+---
+
+[← Back to Documentation](README.md)
