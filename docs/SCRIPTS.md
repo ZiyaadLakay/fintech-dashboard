@@ -1,157 +1,152 @@
-# Docker Scripts
+# Helper Scripts
 
-Helper scripts to manage the TymePay Docker environment.
+Scripts for managing the TymePay development environment.
+
+---
 
 ## Available Scripts
 
 ### `start-dev.sh`
-Starts the complete development environment (frontend + backend + database) with hot reloading enabled.
+
+Start all services (frontend + backend + database).
 
 ```bash
 ./scripts/start-dev.sh
 ```
 
-**Services started:**
+**Services:**
 - Frontend: http://localhost:3000
-- Backend API: http://localhost:8000
-- API Docs: http://localhost:8000/docs
-- PostgreSQL: localhost:5432
+- Backend: http://localhost:8000
+- Database: localhost:5432
+
+---
 
 ### `stop-dev.sh`
-Stops the running development environment (all services).
+
+Stop all services.
 
 ```bash
 ./scripts/stop-dev.sh
 ```
 
-### `test-api.sh`
-Runs API tests against the running backend.
-
-```bash
-./scripts/test-api.sh
-```
-
-**Note:** Backend must be running first (`./scripts/start-dev.sh`)
-
-This script will:
-- Check if the backend is accessible
-- Automatically detect if running in Docker or locally
-- Install required dependencies if needed
-- Run the complete API test suite
-
-### `seed-db.sh`
-Seeds the database with test data (users and payouts).
-
-```bash
-# Seed with test data
-./scripts/seed-db.sh
-
-# Clear all data and reseed
-./scripts/seed-db.sh --clear
-
-# Only create users (no payouts)
-./scripts/seed-db.sh --users-only
-```
-
-**Note:** Backend must be running first.
-
-This creates:
-- 4 test users (different OAuth providers)
-- 12+ sample payouts (pending, processing, completed, failed)
-- Multiple currencies (USD, EUR, GBP)
-- Payouts distributed across different dates
+---
 
 ### `logs.sh`
-View real-time logs from the development environment.
+
+View real-time logs.
 
 ```bash
 ./scripts/logs.sh
 ```
 
+---
+
+### `seed-db.sh`
+
+Populate database with test data.
+
+```bash
+# Seed database
+./scripts/seed-db.sh
+
+# Clear and reseed
+./scripts/seed-db.sh --clear
+
+# Only create users
+./scripts/seed-db.sh --users-only
+```
+
+**Creates:**
+- 4 test users
+- 12+ sample payouts
+- Multiple currencies (USD, EUR, GBP)
+
+---
+
+### `test-api.sh`
+
+Run API tests.
+
+```bash
+./scripts/test-api.sh
+```
+
+**Note:** Backend must be running first.
+
+---
+
 ### `clean.sh`
-Cleans up Docker resources (containers, volumes, and dangling images).
+
+Clean up Docker resources.
 
 ```bash
 ./scripts/clean.sh
 ```
 
-## Quick Start
+**Warning:** Removes containers, volumes, and images.
 
-1. Make sure Docker is installed and running on your machine
-2. Start all services:
-   ```bash
-   ./scripts/start-dev.sh
-   ```
-3. Access the applications:
-   - Frontend: http://localhost:3000
-   - Backend API: http://localhost:8000
-   - API Documentation: http://localhost:8000/docs
-4. Test the API:
-   ```bash
-   ./scripts/test-api.sh
-   ```
-5. Make changes to your code - they will hot reload automatically!
+---
 
 ## Typical Workflow
 
 ```bash
-# 1. Start all services
+# 1. Start services
 ./scripts/start-dev.sh
 
-# 2. In a new terminal, seed the database with test data
+# 2. Seed database (optional)
 ./scripts/seed-db.sh
 
-# 3. Test the API
+# 3. Test API (optional)
 ./scripts/test-api.sh
 
 # 4. View logs (optional)
 ./scripts/logs.sh
 
-# 5. When done, stop services
+# 5. Stop services
 ./scripts/stop-dev.sh
-
-# 6. Clean up (optional)
-./scripts/clean.sh
 ```
 
-## Notes
+---
 
-- All scripts should be run from the project root directory
-- Hot reloading is enabled in development mode for both frontend and backend
-- Changes to source files will automatically refresh
-- Backend changes trigger uvicorn reload
-- Frontend changes trigger Vite HMR (Hot Module Replacement)
-- Database data persists in a Docker volume between restarts
+## Tips
+
+- Run all scripts from project root
+- Hot reload enabled for frontend and backend
+- Database data persists between restarts
+- Use `--build` flag if dependencies change
+
+---
 
 ## Troubleshooting
 
-### Rebuild containers after dependency changes
-
-If you modify `requirements.txt` or `package.json`:
+### Rebuild Containers
 
 ```bash
 ./scripts/stop-dev.sh
-./scripts/start-dev.sh  # Automatically rebuilds with --build flag
+./scripts/start-dev.sh  # Auto-rebuilds
 ```
 
-### View specific service logs
+### View Specific Logs
 
 ```bash
-docker logs tymepay-backend    # Backend logs
-docker logs tymepay-frontend   # Frontend logs
-docker logs tymepay-db         # Database logs
+docker logs tymepay-backend
+docker logs tymepay-frontend
+docker logs tymepay-db
 ```
 
-### Connect to database
+### Database Access
 
 ```bash
 docker exec -it tymepay-db psql -U postgres -d tymepay
 ```
 
-### Run commands in backend container
+### Run Backend Commands
 
 ```bash
-docker exec -it tymepay-backend python -m app.db.init_db  # Initialize DB
-docker exec -it tymepay-backend pip list                   # List packages
+docker exec -it tymepay-backend python seed.py
+docker exec -it tymepay-backend pip list
 ```
 
+---
+
+[← Back to Documentation](README.md)

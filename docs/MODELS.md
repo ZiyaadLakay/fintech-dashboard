@@ -1,82 +1,66 @@
-# TymePay Database Models
+# Database Models
 
-Complete documentation for database models and schemas used in the TymePay backend.
+Database schema and models for TymePay.
+
+---
 
 ## Overview
 
-TymePay uses SQLModel (built on SQLAlchemy and Pydantic) for database models. This provides:
-- Type safety with Python type hints
-- Automatic validation with Pydantic
-- Database models that also work as Pydantic schemas
-- Easy serialization for API responses
+TymePay uses **SQLModel** (SQLAlchemy + Pydantic) for:
+- Type-safe database models
+- Automatic validation
+- Easy serialization for APIs
+
+---
 
 ## Models
 
-### User Model
+### User
 
-Stores user information from OAuth providers.
+Stores OAuth user information.
 
-**File**: `app/models/user.py`
-
-```python
-class User(SQLModel, table=True):
-    id: UUID = Field(default_factory=uuid4, primary_key=True)
-    oauth_provider: str  # "google" or "github"
-    oauth_user_id: str   # Provider's user ID
-    name: str
-    email: Optional[str] = None
-    profile_picture: Optional[str] = None
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-```
+**File:** `app/models/user.py`
 
 **Fields:**
-- `id`: Primary key (UUID)
-- `oauth_provider`: Which OAuth provider (google, github)
-- `oauth_user_id`: User ID from the OAuth provider
-- `name`: Display name
-- `email`: Email address (optional, depends on provider permissions)
-- `profile_picture`: URL to profile image
-- `created_at`: When the user first logged in
+- `id` (UUID) - Primary key
+- `oauth_provider` (str) - "google" or "github"
+- `oauth_user_id` (str) - Provider's user ID
+- `name` (str) - Display name
+- `email` (str, optional) - Email address
+- `profile_picture` (str, optional) - Profile image URL
+- `created_at` (datetime) - Registration timestamp
 
 **Indexes:**
-- Composite index on `(oauth_provider, oauth_user_id)` for fast lookups during login
+- Composite index on `(oauth_provider, oauth_user_id)`
 
-### Payout Model
+---
 
-Stores payout requests and their statuses.
+### Payout
 
-**File**: `app/models/payout.py`
+Stores payout requests and statuses.
 
-```python
-class Payout(SQLModel, table=True):
-    id: UUID = Field(default_factory=uuid4, primary_key=True)
-    user_id: UUID = Field(foreign_key="user.id")
-    amount: Decimal = Field(max_digits=10, decimal_places=2)
-    currency: str = Field(max_length=3)  # ISO 4217 (USD, EUR, etc.)
-    status: PayoutStatus = Field(default=PayoutStatus.PENDING)
-    provider_txn_id: Optional[str] = None
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
-```
+**File:** `app/models/payout.py`
 
 **Fields:**
-- `id`: Primary key (UUID)
-- `user_id`: Foreign key to User table
-- `amount`: Payout amount (max 10 digits, 2 decimal places)
-- `currency`: 3-letter ISO 4217 currency code
-- `status`: Current payout status (enum)
-- `provider_txn_id`: Transaction ID from payment provider (nullable)
-- `created_at`: When the payout was created
-- `updated_at`: Last update timestamp
+- `id` (UUID) - Primary key
+- `user_id` (UUID) - Foreign key → User
+- `amount` (Decimal) - Payment amount (max 10 digits, 2 decimals)
+- `currency` (str) - 3-letter ISO 4217 code (USD, EUR, etc.)
+- `status` (PayoutStatus) - Current status (enum)
+- `provider_txn_id` (str, optional) - Provider's transaction ID
+- `created_at` (datetime) - Creation timestamp
+- `updated_at` (datetime) - Last update timestamp
 
 **Indexes:**
-- Index on `user_id` for fast user payout queries
-- Index on `status` for filtering by status
-- Index on `created_at` for chronological ordering
+- `user_id` - Fast user payout queries
+- `status` - Filter by status
+- `created_at` - Chronological ordering
 
-### Payout Status Enum
+---
 
-**File**: `app/models/payout.py`
+## Payout Status
+
+**File:** `app/models/payout.py`
 
 ```python
 class PayoutStatus(str, Enum):
@@ -92,95 +76,15 @@ pending → processing → completed
                     ↘ failed
 ```
 
-**Status Descriptions:**
-- `PENDING`: Payout created but not yet sent to provider
-- `PROCESSING`: Sent to provider, payment in progress
-- `COMPLETED`: Payment successfully completed
-- `FAILED`: Payment processing failed
+**Descriptions:**
+- `pending` - Payout created, not sent to provider
+- `processing` - Sent to provider, payment in progress
+- `completed` - Payment successfully completed
+- `failed` - Payment processing failed
 
-## Schemas
+---
 
-Pydantic schemas for API requests and responses.
-
-### User Schemas
-
-**File**: `app/schemas/user.py`
-
-#### UserRead
-Response schema for user data:
-
-```python
-class UserRead(BaseModel):
-    id: UUID
-    name: str
-    email: Optional[str]
-    profile_picture: Optional[str]
-    oauth_provider: str
-    created_at: datetime
-```
-
-#### UserCreate
-Request schema for creating users (internal use):
-
-```python
-class UserCreate(BaseModel):
-    oauth_provider: str
-    oauth_user_id: str
-    name: str
-    email: Optional[str] = None
-    profile_picture: Optional[str] = None
-```
-
-### Payout Schemas
-
-**File**: `app/schemas/payout.py`
-
-#### PayoutCreate
-Request schema for creating a payout:
-
-```python
-class PayoutCreate(BaseModel):
-    amount: str  # String to avoid floating point issues
-    currency: str  # 3-letter ISO code
-    
-    @validator('amount')
-    def validate_amount(cls, v):
-        # Must be positive, max 10 digits, 2 decimal places
-        ...
-    
-    @validator('currency')
-    def validate_currency(cls, v):
-        # Must be 3 uppercase letters
-        ...
-```
-
-**Validation Rules:**
-- `amount`:
-  - Must be a valid decimal string
-  - Must be positive (> 0)
-  - Max 10 digits before decimal point
-  - Exactly 2 decimal places
-- `currency`:
-  - Must be exactly 3 characters
-  - Must be uppercase letters
-  - Should be valid ISO 4217 code
-
-#### PayoutRead
-Response schema for payout data:
-
-```python
-class PayoutRead(BaseModel):
-    id: UUID
-    user_id: UUID
-    amount: str
-    currency: str
-    status: PayoutStatus
-    provider_txn_id: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-```
-
-## Database Relationships
+## Relationships
 
 ```
 User (1) ─────< (N) Payout
@@ -190,132 +94,79 @@ User (1) ─────< (N) Payout
 - Each payout belongs to exactly one user
 - Foreign key: `Payout.user_id` → `User.id`
 
-## Database Initialization
+---
 
-The database is automatically initialized on application startup.
+## Schemas
 
-**File**: `app/db/init_db.py`
+### User Schemas
 
+**File:** `app/schemas/user.py`
+
+#### UserRead (Response)
 ```python
-def init_db(engine: Engine) -> None:
-    """Create all tables in the database."""
-    SQLModel.metadata.create_all(engine)
+{
+  "id": "uuid",
+  "name": "string",
+  "email": "string",
+  "profile_picture": "string",
+  "oauth_provider": "string",
+  "created_at": "datetime"
+}
 ```
 
-This creates all tables based on SQLModel definitions. Idempotent - safe to run multiple times.
-
-## Migrations
-
-Currently using SQLModel's `create_all()` for automatic table creation. For production, consider:
-
-1. **Alembic** for database migrations
-2. Version control for schema changes
-3. Rollback capabilities
-
-Example setup:
-```bash
-# Initialize Alembic
-alembic init migrations
-
-# Create migration
-alembic revision --autogenerate -m "Add new field"
-
-# Apply migration
-alembic upgrade head
+#### UserCreate (Internal)
+```python
+{
+  "oauth_provider": "string",
+  "oauth_user_id": "string",
+  "name": "string",
+  "email": "string",  # optional
+  "profile_picture": "string"  # optional
+}
 ```
 
-## Database Configuration
+---
 
-**File**: `app/db/base.py`
+### Payout Schemas
 
-### Engine Creation
+**File:** `app/schemas/payout.py`
 
+#### PayoutCreate (Request)
 ```python
-engine = create_engine(
-    settings.DATABASE_URL,
-    echo=False,  # Set to True for SQL logging
-    pool_pre_ping=True,  # Verify connections before using
-)
+{
+  "amount": "100.00",  # String to avoid float errors
+  "currency": "USD"    # 3 uppercase letters
+}
 ```
 
-### Session Management
+**Validation:**
+- `amount`: Positive, max 10 digits, 2 decimals
+- `currency`: Exactly 3 uppercase letters
 
+#### PayoutRead (Response)
 ```python
-def get_session() -> Session:
-    """Dependency for FastAPI routes to get a database session."""
-    with Session(engine) as session:
-        yield session
+{
+  "id": "uuid",
+  "user_id": "uuid",
+  "amount": "100.00",
+  "currency": "USD",
+  "status": "pending",
+  "provider_txn_id": "txn_123",
+  "created_at": "datetime",
+  "updated_at": "datetime"
+}
 ```
 
-Usage in routes:
-```python
-@router.get("/payouts")
-async def list_payouts(session: Session = Depends(get_session)):
-    payouts = session.exec(select(Payout)).all()
-    return payouts
-```
+---
 
-## Best Practices
+## Database Operations
 
-### 1. Use Type Hints
+### Create Payout
 
 ```python
-# Good
-def create_payout(user_id: UUID, amount: Decimal) -> Payout:
-    ...
+from decimal import Decimal
+from app.models.payout import Payout, PayoutStatus
 
-# Avoid
-def create_payout(user_id, amount):
-    ...
-```
-
-### 2. Use Decimal for Money
-
-```python
-# Good - Precise decimal arithmetic
-amount: Decimal = Decimal("100.00")
-
-# Avoid - Floating point errors
-amount: float = 100.00
-```
-
-### 3. Always Set updated_at
-
-```python
-payout.status = PayoutStatus.COMPLETED
-payout.updated_at = datetime.utcnow()
-session.add(payout)
-session.commit()
-```
-
-### 4. Use Transactions
-
-```python
-try:
-    session.add(payout)
-    session.commit()
-    session.refresh(payout)
-except Exception as e:
-    session.rollback()
-    raise
-```
-
-### 5. Validate Input
-
-Use Pydantic validators:
-```python
-@validator('currency')
-def validate_currency(cls, v):
-    if not re.match(r'^[A-Z]{3}$', v):
-        raise ValueError('Invalid currency code')
-    return v
-```
-
-## Common Queries
-
-### Create a Payout
-
-```python
 payout = Payout(
     user_id=user.id,
     amount=Decimal("100.00"),
@@ -327,9 +178,11 @@ session.commit()
 session.refresh(payout)
 ```
 
-### Get User's Payouts
+### Get User Payouts
 
 ```python
+from sqlmodel import select
+
 statement = (
     select(Payout)
     .where(Payout.user_id == user_id)
@@ -338,9 +191,11 @@ statement = (
 payouts = session.exec(statement).all()
 ```
 
-### Update Payout Status
+### Update Status
 
 ```python
+from datetime import datetime
+
 payout = session.get(Payout, payout_id)
 payout.status = PayoutStatus.COMPLETED
 payout.updated_at = datetime.utcnow()
@@ -363,36 +218,79 @@ statement = (
 payouts = session.exec(statement).all()
 ```
 
+---
+
+## Best Practices
+
+### 1. Use Decimal for Money
+
+```python
+# ✅ Good - Precise
+amount: Decimal = Decimal("100.00")
+
+# ❌ Avoid - Float errors
+amount: float = 100.00
+```
+
+### 2. Always Update Timestamp
+
+```python
+payout.status = PayoutStatus.COMPLETED
+payout.updated_at = datetime.utcnow()  # Important!
+session.commit()
+```
+
+### 3. Use Transactions
+
+```python
+try:
+    session.add(payout)
+    session.commit()
+    session.refresh(payout)
+except Exception as e:
+    session.rollback()
+    raise
+```
+
+### 4. Validate Input
+
+```python
+@validator('currency')
+def validate_currency(cls, v):
+    if not re.match(r'^[A-Z]{3}$', v):
+        raise ValueError('Invalid currency')
+    return v
+```
+
+---
+
+## Database Initialization
+
+Tables are created automatically on startup.
+
+Manual initialization:
+
+```bash
+python -m app.db.init_db
+```
+
+---
+
 ## Testing
 
-### Test Data
-
-Use the seed script to populate test data:
+### Seed Test Data
 
 ```bash
 python seed.py
 ```
 
 Creates:
-- Test users with different OAuth providers
-- Sample payouts with various statuses
-- Multiple currencies
+- 4 test users
+- 12+ sample payouts
+- Multiple currencies and statuses
 
-### In-Memory Database for Tests
+See [Seeding Guide](SEEDING.md) for details.
 
-```python
-# tests/conftest.py
-@pytest.fixture
-def session():
-    engine = create_engine("sqlite:///:memory:")
-    SQLModel.metadata.create_all(engine)
-    with Session(engine) as session:
-        yield session
-```
+---
 
-## Related Documentation
-
-- [API Documentation](./API.md) - API endpoints and usage
-- [Backend README](./BACKEND.md) - Setup and development
-- [Seeding Guide](./SEEDING.md) - Database seeding
-
+[← Back to Documentation](README.md)
